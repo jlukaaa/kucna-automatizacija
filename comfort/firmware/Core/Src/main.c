@@ -49,14 +49,8 @@
 
 /* USER CODE BEGIN PV */
 extern ETH_HandleTypeDef heth;
-volatile uint32_t phy_dbg[16];
 extern lan8742_Object_t LAN8742;
 extern struct netif gnetif;
-volatile int32_t dbg_link;
-volatile uint32_t dbg_flags;
-volatile uint32_t dbg_start = 99, dbg_state = 99;
-volatile int32_t  m_ls = 99;
-volatile uint32_t m_cnt = 0, m_start = 99, m_state = 99, m_dma = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -208,8 +202,6 @@ LAN8742_Init(&LAN8742);
     if (HAL_GetTick() - t_chk >= 500) {
       t_chk = HAL_GetTick();
       int32_t ls = LAN8742_GetLinkState(&LAN8742);
-      m_ls = ls;
-      m_cnt++;
       if (ls >= 2 && ls <= 5) {
         uint32_t speed  = (ls == 2 || ls == 3) ? ETH_SPEED_100M : ETH_SPEED_10M;
         uint32_t duplex = (ls == 2 || ls == 4) ? ETH_FULLDUPLEX_MODE : ETH_HALFDUPLEX_MODE;
