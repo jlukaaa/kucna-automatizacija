@@ -1,0 +1,27 @@
+# naslov|labele (zarez)|milestone|stanje (open/closed)|opis (\n = novi red)
+# ---- M1: vec uradjeno (zatvoreno radi historije) ----
+feat(comfort): Ethernet veza STM32 <-> laptop (RMII + LAN8720A, lwIP)|type: feat,area: comfort|M1 - Gateway i komunikacija|closed|Link i ping izmedju ploce (192.168.50.2) i laptopa (192.168.50.1). HSE 25 MHz, PLL 150 MHz, MCO1 50 MHz na PA8 kao REF_CLK. MAC i PHY brzina se sinhronizuju u petlji.
+feat(comfort): MQTT klijent na STM32 prema Mosquitto brokeru|type: feat,area: comfort|M1 - Gateway i komunikacija|closed|lwIP mqtt klijent, LWT na komfor/status, pretplata na komfor/led/set.
+feat(comfort): Home Assistant MQTT discovery (prekidac + uptime)|type: feat,area: comfort,area: ha|M1 - Gateway i komunikacija|closed|Uredjaj "STM32 gateway" sa prekidacem "Svjetlo" (PE0) i senzorom "Uptime" se pojavljuje automatski.
+# ---- M1: otvoreno ----
+fix(comfort): PHY ostaje u losem stanju poslije reseta MCU-a|type: fix,area: comfort,prio: high,needs: hardware-test|M1 - Gateway i komunikacija|open|**Simptomi:** poslije reseta (dugme ili openocd) RX je mrtav, PHY reg 26 (symbol error counter) naglo raste, zelena LED na RJ45 brzo blinka. Potpuno iskljucivanje napajanja ploce ga popravi.\n\n**Hipoteza:** prekid MCO takta ili prekratak NRST impuls; strap-ovi PHY-a se ocitaju u pogresnom trenutku.\n\n**Plan:**\n- [ ] snimiti PHY registre (0, 1, 17, 18, 31) u dobrom i losem stanju\n- [ ] probati power-down (BCR bit 11) + soft reset prije LAN8742_Init\n- [ ] procitati sta laptop vidi (ip -s link) u losem stanju\n\nPrivremeno: nakon flasha iskljuciti USB.
+refactor(comfort): izdvojiti MQTT i HA discovery iz main.c u zaseban modul|type: refactor,area: comfort|M1 - Gateway i komunikacija|open|Trenutno je sve u USER CODE BEGIN 0. Izdvojiti u mqtt_app.c/.h, ocistiti zaostale dijagnosticke varijable (m_*, phy_dbg, dbg_*).
+# ---- M2 ----
+feat(comfort): interni temperaturni senzor (ADC1 ch16) kao HA senzor|type: feat,area: comfort|M2 - Senzori i aktuatori|open|ADC1 kanal 16, konverzija preko common/lib/sensor_math (vec testirano), objava na komfor/temperature/state, discovery sa device_class temperature i jedinicom C.\n\n- [ ] CubeMX ADC1 podesavanje\n- [ ] publikovanje u HA\n- [ ] graf u HA
+feat(comfort): stvarni senzori (temperatura, vlaznost, svjetlost)|type: feat,area: comfort,needs: hardware-test|M2 - Senzori i aktuatori|open|Odabrati Click ploce i povezati ih na Fusion ploca (I2C/SPI/analog). Svaki senzor je zaseban HA entitet.
+feat(comfort): aktuatori (rele, PWM zatamnjivanje)|type: feat,area: comfort,needs: hardware-test|M2 - Senzori i aktuatori|open|Upravljanje iz HA preko komfor/<uredjaj>/<entitet>/set.
+feat(comfort): RTC i 7-segmentni displeji za prikaz vremena|type: feat,area: comfort,needs: hardware-test|M2 - Senzori i aktuatori|open|Prikaz vremena/temperature, sinhronizacija RTC-a (npr. NTP iz HA ili rucno).
+feat(comfort): CAN komunikacija|type: feat,area: comfort,needs: hardware-test|M2 - Senzori i aktuatori|open|CAN veza sa drugim cvorom, objava u HA preko gateway-a.
+feat(comfort): DALI upravljanje rasvjetom|type: feat,area: comfort,needs: hardware-test|M2 - Senzori i aktuatori|open|DALI interfejs za zatamnjivanje svjetala.
+feat(comfort): bezicna opcija (Wi-Fi/BLE) kao alternativa Ethernetu|type: feat,area: comfort|M2 - Senzori i aktuatori|open|Istraziti i implementirati opciju bez kabla za profesora (Ethernet ostaje glavni).
+# ---- M3 ----
+chore(common): uskladiti identifikatore sa MQTT ugovorom (stm32_* -> komfor_*)|type: chore,area: comfort,area: ha|M3 - Integracija podsistema|open|Preimenovati uniq_id i dev.ids, obrisati stari uredjaj u HA i stare retained config poruke; izbaciti `tests/py/legacy_uniq_ids.txt`.
+feat(security): uvesti firmver podsistema sigurnost u repo|type: feat,area: security|M3 - Integracija podsistema|open|Firmver u security/firmware, MQTT namespace sigurnost/, poslovati po docs/mqtt-contract.md.
+feat(energy): uvesti firmver podsistema energetska efikasnost u repo|type: feat,area: energy|M3 - Integracija podsistema|open|Firmver u energy/firmware, MQTT namespace energija/, poslovati po docs/mqtt-contract.md.
+chore(ha): dokumentovati stvarnu Docker postavku i prebaciti na docker-compose|type: chore,area: ha,area: infra|M3 - Integracija podsistema|open|Uporediti kontejnere koji rade sa homeassistant/docker-compose.yml, sacuvati HA konfiguraciju.
+feat(ha): automatizacije izmedju podsistema|type: feat,area: ha|M3 - Integracija podsistema|open|Primjeri: alarm -> svjetla, prisustvo/energija -> grijanje. Automatizacije u HA, ne izmedju ploca.
+feat(ha): zajednicki dashboard|type: feat,area: ha|M3 - Integracija podsistema|open|Jedan dashboard sa karticama za sva tri podsistema.
+chore(infra): Ethernet switch i IP plan za tri ploce|type: chore,area: infra,needs: hardware-test|M3 - Integracija podsistema|open|Tri ploce na jednu mrezu karticu laptopa traze switch. IP plan u docs/mqtt-contract.md.
+# ---- M4 ----
+docs: arhitektura i uputstvo za pokretanje cijelog sistema|type: docs,area: docs|M4 - Dokumentacija i demonstracija|open|Docs za svaki podsistem + zajednicko uputstvo (hardver, ozicenje, softver, pokretanje).
+docs: scenario i checklista za zavrsnu demonstraciju|type: docs,area: docs|M4 - Dokumentacija i demonstracija|open|Korak po korak scenario i lista provjera prije prezentacije.

@@ -1,0 +1,25 @@
+#include "sensor_math.h"
+
+#include <stdio.h>
+
+#define SM_ADC_MAX 4095
+#define SM_V25_UV 760000
+
+int32_t sm_adc_to_vsense_uv(uint16_t raw, uint32_t vref_mv) {
+  if (raw > SM_ADC_MAX) {
+    raw = SM_ADC_MAX;
+  }
+  return (int32_t)(((int64_t)raw * (int64_t)vref_mv * 1000) / SM_ADC_MAX);
+}
+
+int32_t sm_temp_mC_from_adc(uint16_t raw, uint32_t vref_mv) {
+  /* dT[C] = dV[uV] / 2500  ->  dT[mC] = dV * 2 / 5 */
+  int64_t dv = (int64_t)sm_adc_to_vsense_uv(raw, vref_mv) - SM_V25_UV;
+  return (int32_t)(dv * 2 / 5 + 25000);
+}
+
+int sm_format_milli(char *buf, size_t size, int32_t milli) {
+  uint32_t a = milli < 0 ? (uint32_t)(-(int64_t)milli) : (uint32_t)milli;
+  return snprintf(buf, size, "%s%lu.%03lu", milli < 0 ? "-" : "",
+                  (unsigned long)(a / 1000), (unsigned long)(a % 1000));
+}

@@ -1,0 +1,23 @@
+name: Zadatak
+description: Interni zadatak (refaktor, dokumentacija, infrastruktura)
+title: "chore(podsistem): "
+labels: ["type: chore"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Podsistem
+      options: [comfort, security, energy, ha, common, docs, infra]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Sta treba uraditi
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Kriterijumi prihvatanja
+      placeholder: "- [ ] ..."

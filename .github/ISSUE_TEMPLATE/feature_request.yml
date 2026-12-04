@@ -1,0 +1,30 @@
+name: Nova funkcionalnost
+description: Prijedlog nove funkcije ili poboljsanja
+title: "feat(podsistem): "
+labels: ["type: feat"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Podsistem
+      options: [comfort, security, energy, ha, common, docs, infra]
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Zasto je potrebno
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Kriterijumi prihvatanja
+      description: Kako cemo znati da je gotovo (ukljucujuci provjeru na hardveru).
+      placeholder: "- [ ] ...\n- [ ] ..."
+    validations:
+      required: true
+  - type: textarea
+    id: hw
+    attributes:
+      label: Hardver / zavisnosti

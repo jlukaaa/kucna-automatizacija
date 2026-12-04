@@ -1,0 +1,40 @@
+name: Greska (bug)
+description: Nesto ne radi kako treba
+title: "fix(podsistem): "
+labels: ["type: fix"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Podsistem
+      options: [comfort, security, energy, ha, common, docs, infra]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Sta se desava
+      description: Simptomi, sta si vidio (LED, ispis, HA, `mosquitto_sub`).
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Kako reprodukovati
+      placeholder: "1. ...\n2. ...\n3. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Ocekivano ponasanje
+  - type: input
+    id: version
+    attributes:
+      label: Verzija firmvera
+      description: Tag ili hash commit-a.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logovi / izlaz komandi
+      render: shell

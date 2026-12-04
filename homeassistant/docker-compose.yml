@@ -1,0 +1,25 @@
+# REFERENTNA postavka. Prije pokretanja uporedi sa kontejnerima koji vec rade
+# (docker inspect mosquitto homeassistant) i postavi HA_CONFIG_DIR na postojeci
+# direktorijum HA konfiguracije, da ne izgubis uredjaje i dashboarde.
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.1.2
+    container_name: mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto_data:/mosquitto/data
+
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: homeassistant
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ${HA_CONFIG_DIR:-./ha-config}:/config
+      - /etc/localtime:/etc/localtime:ro
+
+volumes:
+  mosquitto_data:

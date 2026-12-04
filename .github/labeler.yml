@@ -1,0 +1,21 @@
+'area: comfort':
+  - changed-files:
+      - any-glob-to-any-file: 'comfort/**'
+'area: security':
+  - changed-files:
+      - any-glob-to-any-file: 'security/**'
+'area: energy':
+  - changed-files:
+      - any-glob-to-any-file: 'energy/**'
+'area: ha':
+  - changed-files:
+      - any-glob-to-any-file: 'homeassistant/**'
+'area: common':
+  - changed-files:
+      - any-glob-to-any-file: ['common/**', 'tests/**']
+'area: docs':
+  - changed-files:
+      - any-glob-to-any-file: ['docs/**', '*.md']
+'area: infra':
+  - changed-files:
+      - any-glob-to-any-file: ['.github/**', 'scripts/**', '.*']

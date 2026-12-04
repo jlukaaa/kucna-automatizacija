@@ -1,0 +1,26 @@
+# Build artefakti
+build/
+*.o
+*.d
+*.lst
+*.map
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
+
+# Python
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+
+# Home Assistant / Mosquitto runtime podaci (mogu sadrzati tajne)
+homeassistant/ha-config/
+homeassistant/mosquitto/data/
+homeassistant/mosquitto/log/
+secrets.yaml
+.env
+*.log

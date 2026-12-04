@@ -1,0 +1,22 @@
+# ime|boja|opis
+type: feat|a2eeef|Nova funkcionalnost
+type: fix|d73a4a|Ispravka greske
+type: docs|0075ca|Dokumentacija
+type: refactor|cfd3d7|Refaktorisanje bez promjene ponasanja
+type: test|bfdadc|Testovi
+type: ci|ededed|CI/CD i alati
+type: chore|e4e669|Odrzavanje, ostalo
+area: comfort|1d76db|Podsistem komfor
+area: security|b60205|Podsistem sigurnost
+area: energy|0e8a16|Podsistem energetska efikasnost
+area: ha|5319e7|Home Assistant i Mosquitto
+area: common|006b75|Zajednicki kod i testovi
+area: docs|c5def5|Dokumentacija
+area: infra|bfd4f2|Repozitorij, CI, skripte
+prio: high|b60205|Visok prioritet
+prio: medium|fbca04|Srednji prioritet
+prio: low|c2e0c6|Nizak prioritet
+status: blocked|000000|Blokirano nekim drugim zadatkom
+status: needs-info|d876e3|Treba vise informacija
+needs: hardware-test|f9d0c4|Potrebna provjera na ploci
+skip-changelog|ffffff|Ne ulazi u napomene izdanja

@@ -1,0 +1,19 @@
+changelog:
+  exclude:
+    labels:
+      - skip-changelog
+    authors:
+      - dependabot
+  categories:
+    - title: Nove mogucnosti
+      labels: ['type: feat']
+    - title: Ispravke
+      labels: ['type: fix']
+    - title: Dokumentacija
+      labels: ['type: docs']
+    - title: Refaktorisanje i testovi
+      labels: ['type: refactor', 'type: test']
+    - title: Infrastruktura i ostalo
+      labels: ['type: ci', 'type: chore']
+    - title: Ostalo
+      labels: ['*']

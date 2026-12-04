@@ -1,0 +1,11 @@
+# Popunjava scripts/bootstrap-github.sh (GitHub korisnicka imena).
+# CODEOWNERS automatski trazi review od vlasnika dijela koda koji PR dira.
+*                  @jlukaaa
+/comfort/          @jlukaaa
+/security/         @jlukaaa
+/energy/           @jlukaaa
+/common/           @jlukaaa @jlukaaa @jlukaaa
+/homeassistant/    @jlukaaa @jlukaaa @jlukaaa
+/docs/mqtt-contract.md @jlukaaa @jlukaaa @jlukaaa
+/.github/          @jlukaaa
+/scripts/          @jlukaaa

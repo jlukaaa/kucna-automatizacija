@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: yamllint
+        run: |
+          pip install yamllint
+          yamllint .
+      - name: ShellCheck
+        run: shellcheck scripts/*.sh
+      - name: Validate docker-compose
+        run: docker compose -f homeassistant/docker-compose.yml config -q
+
+  tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: C unit tests
+        run: make -C tests/c test
+      - name: MQTT contract tests
+        run: |
+          pip install -r tests/requirements.txt
+          pytest tests/py -v
+
+  firmware:
+    name: Firmware build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ARM toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi make
+      - name: Build every subsystem that has a Makefile
+        run: |
+          built=0
+          for mf in */firmware/Makefile; do
+            [ -f "$mf" ] || continue
+            dir=$(dirname "$mf")
+            echo "::group::build $dir"
+            make -C "$dir" -j"$(nproc)"
+            arm-none-eabi-size "$dir"/build/*.elf
+            echo "::endgroup::"
+            built=$((built + 1))
+          done
+          echo "Built $built firmware project(s)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: |
+            */firmware/build/*.elf
+            */firmware/build/*.bin
+            */firmware/build/*.hex
+          if-no-files-found: ignore
