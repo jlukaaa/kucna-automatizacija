@@ -25,6 +25,7 @@
 
 #include "lan8742.h"
 #include "lwip/apps/mqtt.h"
+#include "sensor_math.h"
 #include <string.h>
 #include <stdio.h>
 
@@ -46,6 +47,7 @@
 /* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
+ADC_HandleTypeDef hadc1;
 
 /* USER CODE BEGIN PV */
 extern ETH_HandleTypeDef heth;
@@ -56,6 +58,7 @@ extern struct netif gnetif;
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
+static void MX_ADC1_Init(void);
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
@@ -74,6 +77,23 @@ static uint32_t mq_t_pub = 0, mq_t_try = 0;
 #define CFG_UP  "{\"name\":\"Uptime\",\"uniq_id\":\"stm32_uptime\",\"stat_t\":\"komfor/uptime\"," \
                 "\"unit_of_meas\":\"s\",\"avty_t\":\"komfor/status\"," \
                 "\"dev\":{\"ids\":[\"stm32_komfor\"]}}"
+
+#define CFG_TEMP "{\"name\":\"Temperatura\",\"uniq_id\":\"komfor_temp_chip\",\"stat_t\":\"komfor/temperature\"," \
+                 "\"unit_of_meas\":\"°C\",\"dev_cla\":\"temperature\",\"avty_t\":\"komfor/status\"," \
+                 "\"dev\":{\"ids\":[\"stm32_komfor\"]}}"
+
+/* Interni temperaturni senzor (ADC1, kanal 16); VREF+ pretpostavljen 3.3 V. */
+static int adc_temp_read(int32_t *mC) {
+  HAL_ADC_Start(&hadc1);
+  if (HAL_ADC_PollForConversion(&hadc1, 10) != HAL_OK) {
+    HAL_ADC_Stop(&hadc1);
+    return 0;
+  }
+  uint16_t raw = (uint16_t)HAL_ADC_GetValue(&hadc1);
+  HAL_ADC_Stop(&hadc1);
+  *mC = sm_temp_mC_from_adc(raw, 3300);
+  return 1;
+}
 
 static uint8_t mq_stage = 0;
 static uint32_t mq_t_stage = 0;
@@ -134,6 +154,9 @@ static void mq_process(void) {
     } else if (mq_stage == 2) {
       mq_pub("homeassistant/sensor/stm32_uptime/config", CFG_UP, 1);
       mq_stage = 3;
+    } else if (mq_stage == 3) {
+      mq_pub("homeassistant/sensor/komfor_temp_chip/config", CFG_TEMP, 1);
+      mq_stage = 4;
     } else {
       mq_pub("komfor/led/state",
              HAL_GPIO_ReadPin(GPIOE, GPIO_PIN_0) ? "ON" : "OFF", 1);
@@ -147,6 +170,11 @@ static void mq_process(void) {
     char b[16];
     snprintf(b, sizeof(b), "%lu", (unsigned long)(now / 1000));
     mq_pub("komfor/uptime", b, 0);
+    int32_t t_mC;
+    if (adc_temp_read(&t_mC)) {
+      sm_format_milli(b, sizeof(b), t_mC);
+      mq_pub("komfor/temperature", b, 0);
+    }
   }
 }
 /* USER CODE END 0 */
@@ -181,6 +209,7 @@ int main(void)
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_LWIP_Init();
+  MX_ADC1_Init();
   /* USER CODE BEGIN 2 */
   HAL_Delay(300);                 /* PHY treba vremena nakon dolaska sata */
 LAN8742.Is_Initialized = 0;     /* natjeraj drajver da ponovo traži PHY */
@@ -264,6 +293,58 @@ void SystemClock_Config(void)
     Error_Handler();
   }
   HAL_RCC_MCOConfig(RCC_MCO1, RCC_MCO1SOURCE_PLLCLK, RCC_MCODIV_3);
+}
+
+/**
+  * @brief ADC1 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_ADC1_Init(void)
+{
+
+  /* USER CODE BEGIN ADC1_Init 0 */
+
+  /* USER CODE END ADC1_Init 0 */
+
+  ADC_ChannelConfTypeDef sConfig = {0};
+
+  /* USER CODE BEGIN ADC1_Init 1 */
+
+  /* USER CODE END ADC1_Init 1 */
+
+  /** Configure the global features of the ADC (Clock, Resolution, Data Alignment and number of conversion)
+  */
+  hadc1.Instance = ADC1;
+  hadc1.Init.ClockPrescaler = ADC_CLOCK_SYNC_PCLK_DIV4;
+  hadc1.Init.Resolution = ADC_RESOLUTION_12B;
+  hadc1.Init.ScanConvMode = DISABLE;
+  hadc1.Init.ContinuousConvMode = DISABLE;
+  hadc1.Init.DiscontinuousConvMode = DISABLE;
+  hadc1.Init.ExternalTrigConvEdge = ADC_EXTERNALTRIGCONVEDGE_NONE;
+  hadc1.Init.ExternalTrigConv = ADC_SOFTWARE_START;
+  hadc1.Init.DataAlign = ADC_DATAALIGN_RIGHT;
+  hadc1.Init.NbrOfConversion = 1;
+  hadc1.Init.DMAContinuousRequests = DISABLE;
+  hadc1.Init.EOCSelection = ADC_EOC_SINGLE_CONV;
+  if (HAL_ADC_Init(&hadc1) != HAL_OK)
+  {
+    Error_Handler();
+  }
+
+  /** Configure for the selected ADC regular channel its corresponding rank in the sequencer and its sample time.
+  */
+  sConfig.Channel = ADC_CHANNEL_TEMPSENSOR;
+  sConfig.Rank = 1;
+  sConfig.SamplingTime = ADC_SAMPLETIME_480CYCLES;
+  if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN ADC1_Init 2 */
+
+  /* USER CODE END ADC1_Init 2 */
+
 }
 
 /**
