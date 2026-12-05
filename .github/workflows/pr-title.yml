@@ -33,5 +33,6 @@ jobs:
             common
             docs
             ci
-            deps
+          deps
+          release
           requireScope: false

@@ -26,7 +26,7 @@ Naziv radne grane: `<tip>/<podsistem>-<kratak-opis>`, npr. `feat/comfort-adc-tem
 [Conventional Commits](https://www.conventionalcommits.org/): `<tip>(<opseg>): <opis u imperativu>`
 
 - tipovi: `feat`, `fix`, `docs`, `refactor`, `test`, `ci`, `chore`, `perf`
-- opsezi: `comfort`, `security`, `energy`, `ha`, `common`, `docs`, `ci`, `deps`
+- opsezi: `comfort`, `security`, `energy`, `ha`, `common`, `docs`, `ci`, `deps`, `release`
 - primjer: `feat(comfort): publish internal temperature to Home Assistant`
 
 Naslov PR-a postaje commit poruka pri squash merge-u, pa CI provjerava da je ispravan. Naslovi i commit poruke na engleskom, dokumentacija i issue-i mogu na srpskom.
