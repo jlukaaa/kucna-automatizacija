@@ -50,10 +50,21 @@ static void test_format_truncation(void) {
   CHECK_STR("23.", b);
 }
 
+static void test_vref(void) {
+  /* VREFINT 1.21 V pri VREF+ 3.3 V daje raw ~1502 */
+  CHECK_NEAR(3300, sm_vref_mv_from_vrefint(1502), 5);
+  /* pri VREF+ 2.048 V raw je ~2420 */
+  CHECK_NEAR(2048, sm_vref_mv_from_vrefint(2420), 5);
+  CHECK_EQ(0, sm_vref_mv_from_vrefint(0));
+  /* temperatura s izmjerenim VREF+ ostaje u razumnom rasponu */
+  CHECK_NEAR(25000, sm_temp_mC_from_adc(1520, 2048), 300);
+}
+
 int main(void) {
   test_vsense();
   test_temperature();
   test_format();
   test_format_truncation();
+  test_vref();
   return MT_RESULT();
 }

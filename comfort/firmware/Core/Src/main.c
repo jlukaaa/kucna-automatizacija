@@ -82,16 +82,35 @@ static uint32_t mq_t_pub = 0, mq_t_try = 0;
                  "\"unit_of_meas\":\"°C\",\"dev_cla\":\"temperature\",\"avty_t\":\"komfor/status\"," \
                  "\"dev\":{\"ids\":[\"stm32_komfor\"]}}"
 
-/* Interni temperaturni senzor (ADC1, kanal 16); VREF+ pretpostavljen 3.3 V. */
-static int adc_temp_read(int32_t *mC) {
-  HAL_ADC_Start(&hadc1);
-  if (HAL_ADC_PollForConversion(&hadc1, 10) != HAL_OK) {
-    HAL_ADC_Stop(&hadc1);
+/*
+ * ADC1: interni temperaturni senzor. VREF+ na kartici dolazi preko R24 sa mreze VREF
+ * (nije 3.3 V), pa se stvarni VREF+ svaki put mjeri preko internog referenta VREFINT.
+ */
+static uint16_t adc_read_channel(uint32_t channel) {
+  ADC_ChannelConfTypeDef c = {0};
+  c.Channel = channel;
+  c.Rank = 1;
+  c.SamplingTime = ADC_SAMPLETIME_480CYCLES;
+  if (HAL_ADC_ConfigChannel(&hadc1, &c) != HAL_OK) {
     return 0;
   }
-  uint16_t raw = (uint16_t)HAL_ADC_GetValue(&hadc1);
+  uint16_t raw = 0;
+  HAL_ADC_Start(&hadc1);
+  if (HAL_ADC_PollForConversion(&hadc1, 10) == HAL_OK) {
+    raw = (uint16_t)HAL_ADC_GetValue(&hadc1);
+  }
   HAL_ADC_Stop(&hadc1);
-  *mC = sm_temp_mC_from_adc(raw, 3300);
+  return raw;
+}
+
+static int adc_temp_read(int32_t *mC, uint32_t *vref_mv) {
+  uint16_t raw_ref = adc_read_channel(ADC_CHANNEL_VREFINT);
+  uint16_t raw_t = adc_read_channel(ADC_CHANNEL_TEMPSENSOR);
+  *vref_mv = sm_vref_mv_from_vrefint(raw_ref);
+  if (*vref_mv == 0 || raw_t == 0) {
+    return 0;
+  }
+  *mC = sm_temp_mC_from_adc(raw_t, *vref_mv);
   return 1;
 }
 
@@ -171,9 +190,12 @@ static void mq_process(void) {
     snprintf(b, sizeof(b), "%lu", (unsigned long)(now / 1000));
     mq_pub("komfor/uptime", b, 0);
     int32_t t_mC;
-    if (adc_temp_read(&t_mC)) {
+    uint32_t vref_mv;
+    if (adc_temp_read(&t_mC, &vref_mv)) {
       sm_format_milli(b, sizeof(b), t_mC);
       mq_pub("komfor/temperature", b, 0);
+      snprintf(b, sizeof(b), "%lu", (unsigned long)vref_mv);
+      mq_pub("komfor/vref_mv", b, 0);
     }
   }
 }
