@@ -26,4 +26,10 @@ int32_t sm_temp_mC_from_adc(uint16_t raw, uint32_t vref_mv);
  */
 int sm_format_milli(char *buf, size_t size, int32_t milli);
 
+/*
+ * Stvarni VREF+ (mV) iz ocitanja internog referenta VREFINT (ADC1 kanal 17,
+ * tipicno 1.21 V, tolerancija oko +-2%). Vraca 0 ako je ocitanje 0.
+ */
+uint32_t sm_vref_mv_from_vrefint(uint16_t raw_vrefint);
+
 #endif /* SENSOR_MATH_H */

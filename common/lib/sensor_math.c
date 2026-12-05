@@ -4,6 +4,7 @@
 
 #define SM_ADC_MAX 4095
 #define SM_V25_UV 760000
+#define SM_VREFINT_MV 1210
 
 int32_t sm_adc_to_vsense_uv(uint16_t raw, uint32_t vref_mv) {
   if (raw > SM_ADC_MAX) {
@@ -22,4 +23,14 @@ int sm_format_milli(char *buf, size_t size, int32_t milli) {
   uint32_t a = milli < 0 ? (uint32_t)(-(int64_t)milli) : (uint32_t)milli;
   return snprintf(buf, size, "%s%lu.%03lu", milli < 0 ? "-" : "",
                   (unsigned long)(a / 1000), (unsigned long)(a % 1000));
+}
+
+uint32_t sm_vref_mv_from_vrefint(uint16_t raw_vrefint) {
+  if (raw_vrefint == 0) {
+    return 0;
+  }
+  if (raw_vrefint > SM_ADC_MAX) {
+    raw_vrefint = SM_ADC_MAX;
+  }
+  return (uint32_t)(((uint64_t)SM_VREFINT_MV * SM_ADC_MAX + raw_vrefint / 2) / raw_vrefint);
 }
