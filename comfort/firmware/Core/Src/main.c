@@ -82,8 +82,12 @@ static uint32_t mq_t_pub = 0, mq_t_try = 0;
                  "\"unit_of_meas\":\"°C\",\"dev_cla\":\"temperature\",\"avty_t\":\"komfor/status\"," \
                  "\"dev\":{\"ids\":[\"stm32_komfor\"]}}"
 
-#define CFG_BTN(n) "{\"name\":\"Taster " #n "\",\"uniq_id\":\"komfor_btn" #n "\"," \
-                   "\"stat_t\":\"komfor/button" #n "\",\"avty_t\":\"komfor/status\"," \
+#define CFG_BTN1 "{\"name\":\"Taster 1\",\"uniq_id\":\"komfor_btn1\",\"stat_t\":\"komfor/button1\"," \
+                   "\"avty_t\":\"komfor/status\"," \
+                   "\"dev\":{\"ids\":[\"stm32_komfor\"]}}"
+
+#define CFG_BTN2 "{\"name\":\"Taster 2\",\"uniq_id\":\"komfor_btn2\",\"stat_t\":\"komfor/button2\"," \
+                   "\"avty_t\":\"komfor/status\"," \
                    "\"dev\":{\"ids\":[\"stm32_komfor\"]}}"
 
 /*
@@ -185,10 +189,10 @@ static void mq_process(void) {
       mq_pub("homeassistant/sensor/komfor_temp_chip/config", CFG_TEMP, 1);
       mq_stage = 4;
     } else if (mq_stage == 4) {
-      mq_pub("homeassistant/binary_sensor/komfor_btn1/config", CFG_BTN(1), 1);
+      mq_pub("homeassistant/binary_sensor/komfor_btn1/config", CFG_BTN1, 1);
       mq_stage = 5;
     } else if (mq_stage == 5) {
-      mq_pub("homeassistant/binary_sensor/komfor_btn2/config", CFG_BTN(2), 1);
+      mq_pub("homeassistant/binary_sensor/komfor_btn2/config", CFG_BTN2, 1);
       mq_stage = 6;
     } else {
       mq_pub("komfor/led/state",
