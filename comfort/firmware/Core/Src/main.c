@@ -82,6 +82,10 @@ static uint32_t mq_t_pub = 0, mq_t_try = 0;
                  "\"unit_of_meas\":\"°C\",\"dev_cla\":\"temperature\",\"avty_t\":\"komfor/status\"," \
                  "\"dev\":{\"ids\":[\"stm32_komfor\"]}}"
 
+#define CFG_BTN(n) "{\"name\":\"Taster " #n "\",\"uniq_id\":\"komfor_btn" #n "\"," \
+                   "\"stat_t\":\"komfor/button" #n "\",\"avty_t\":\"komfor/status\"," \
+                   "\"dev\":{\"ids\":[\"stm32_komfor\"]}}"
+
 /*
  * ADC1: interni temperaturni senzor. VREF+ na kartici dolazi preko R24 sa mreze VREF
  * (nije 3.3 V), pa se stvarni VREF+ svaki put mjeri preko internog referenta VREFINT.
@@ -144,6 +148,10 @@ static void mq_conn_cb(mqtt_client_t *c, void *arg, mqtt_connection_status_t st)
     mq_up = 0;
   }
 }
+/* Tasteri BTN1/BTN2 (PB0/PB1, pull-up): pritisnut = pin na 0. Debounce 30 ms. */
+static uint8_t btn_raw[2], btn_state[2], btn_pending = 0;
+static uint32_t btn_t[2];
+
 static void mq_process(void) {
   uint32_t now = HAL_GetTick();
   if (!mq_up) {
@@ -176,12 +184,41 @@ static void mq_process(void) {
     } else if (mq_stage == 3) {
       mq_pub("homeassistant/sensor/komfor_temp_chip/config", CFG_TEMP, 1);
       mq_stage = 4;
+    } else if (mq_stage == 4) {
+      mq_pub("homeassistant/binary_sensor/komfor_btn1/config", CFG_BTN(1), 1);
+      mq_stage = 5;
+    } else if (mq_stage == 5) {
+      mq_pub("homeassistant/binary_sensor/komfor_btn2/config", CFG_BTN(2), 1);
+      mq_stage = 6;
     } else {
       mq_pub("komfor/led/state",
              HAL_GPIO_ReadPin(GPIOE, GPIO_PIN_0) ? "ON" : "OFF", 1);
+      btn_pending = 3;
       mq_stage = 0;
     }
     return;
+  }
+  {
+    static const uint16_t btn_pin[2] = {BTN1_Pin, BTN2_Pin};
+    for (int i = 0; i < 2; i++) {
+      uint8_t pr = (HAL_GPIO_ReadPin(GPIOB, btn_pin[i]) == GPIO_PIN_RESET);
+      if (pr != btn_raw[i]) {
+        btn_raw[i] = pr;
+        btn_t[i] = now;
+      } else if (pr != btn_state[i] && now - btn_t[i] >= 30) {
+        btn_state[i] = pr;
+        btn_pending |= (uint8_t)(1u << i);
+      }
+    }
+    for (int i = 0; i < 2; i++) {
+      if (btn_pending & (1u << i)) {
+        char t[] = "komfor/button1";
+        t[13] = (char)('1' + i);
+        mq_pub(t, btn_state[i] ? "ON" : "OFF", 1);
+        btn_pending &= (uint8_t)~(1u << i);
+        break; /* jedna objava po prolazu */
+      }
+    }
   }
 
   if (now - mq_t_pub >= 5000) {
@@ -390,6 +427,12 @@ static void MX_GPIO_Init(void)
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOE, GPIO_PIN_0, GPIO_PIN_RESET);
+
+  /*Configure GPIO pins : BTN1_Pin BTN2_Pin */
+  GPIO_InitStruct.Pin = BTN1_Pin|BTN2_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
   /*Configure GPIO pin : PA8 */
   GPIO_InitStruct.Pin = GPIO_PIN_8;
