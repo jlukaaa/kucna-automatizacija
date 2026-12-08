@@ -27,14 +27,16 @@ flowchart LR
 - Komfor: Ethernet RMII + LAN8720A, MCO1 (PA8) daje 50 MHz referentni takt PHY-u, MQTT klijent nad lwIP-om. Detalji takta i registara su u issue-ima i `comfort/README.md`.
 - Sigurnost i energija: *popuniti kad se utvrdi hardver i interfejsi.*
 
-## Struktura firmvera (`comfort/firmware/`)
+## Struktura firmvera (`firmware/`)
 
 ```
 Core/            CubeMX (main.c ima samo pozive app_init() i app_process())
 App/app.c        lista modula, poziva init() i process()
 App/core/        zajednicki MQTT sloj: mqtt_app.c/h, interfejs modula app_module.h
 App/comfort/     modul komfor (LED, uptime, temperatura, tasteri)
-../../common/lib logika bez HAL-a (unit testovi na PC-u)
+App/security/    modul sigurnost (vlasnik: kolega)
+App/energy/      modul energetska efikasnost (vlasnica: kolegica)
+../common/lib    logika bez HAL-a (unit testovi na PC-u)
 ```
 
 Modul je struktura `app_module_t` (vidi `App/core/app_module.h`):
@@ -56,5 +58,5 @@ bafer je 256 B), pa tek onda poziva `on_ready()`.
 1. Napraviti `App/security/security.c/h` sa `const app_module_t security_module`.
 2. Dodati ga u listu `modules[]` u `App/app.c`.
 3. Dodati `.c` fajl i putanju u liste u `scripts/patch-makefile.sh` i pokrenuti ga na Makefile-u
-   (`scripts/patch-makefile.sh comfort/firmware/Makefile`), jer CubeMX prepisuje Makefile.
+   (`scripts/patch-makefile.sh firmware/Makefile`), jer CubeMX prepisuje Makefile.
 4. Topici i `uniq_id` ostaju u namespace-u podsistema (provjerava `tests/py`).

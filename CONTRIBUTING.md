@@ -54,6 +54,21 @@ Verzije po [SemVer](https://semver.org/) za cijeli sistem (`v0.1.0`, `v0.2.0`, .
 
 Hitna ispravka na `main`: grana `fix/...` iz `main`, PR u `main`, tag, pa isti commit vrati u `dev` PR-om.
 
+## Jedan firmver: ko sta smije mijenjati
+
+Sva tri podsistema su moduli jednog firmvera (`firmware/`), pa se ovako izbjegavaju sukobi:
+
+| Dio | Ko mijenja | Kako |
+|---|---|---|
+| `firmware/App/comfort/`, `App/security/`, `App/energy/` | vlasnik tog podsistema | obican PR (issue, grana, PR) |
+| `firmware/Core/` (`main.c`), `firmware/*.ioc`, `firmware/Makefile`, `firmware/App/core/`, `firmware/App/app.c` | svi dijele | **zaseban issue i mali, brz PR**; ne drzati dugo otvoreno |
+| `docs/pinout.md` | svi | novi pin se **prvo upise tamo**, u istom PR-u kao `.ioc` (test pada inace) |
+| `docs/mqtt-contract.md`, `common/lib/` | svi dijele | dogovor sa ostalima prije izmjene |
+
+- Poslije svakog generisanja u CubeMX-u pokreni `scripts/patch-makefile.sh firmware/Makefile` (CubeMX prepisuje Makefile).
+- Sukob u `.ioc` fajlu se ne rjesava rucno: uzmi verziju iz `dev` i ponovo dodaj svoj pin.
+- Novi modul: vidi `docs/architecture.md` (dio "Novi modul").
+
 ## Pravila MQTT-a
 
 Svaka promjena topica, discovery poruka ili `client_id` mora ispostovati [`docs/mqtt-contract.md`](docs/mqtt-contract.md); `tests/py` to provjerava nad izvornim kodom firmvera.

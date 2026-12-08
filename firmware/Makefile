@@ -36,7 +36,7 @@ BUILD_DIR = build
 ######################################
 # C sources
 C_SOURCES =  \
-../../common/lib/sensor_math.c \
+../common/lib/sensor_math.c \
 App/app.c \
 App/core/mqtt_app.c \
 App/comfort/comfort.c \
@@ -207,7 +207,7 @@ AS_INCLUDES =
 
 # C includes
 C_INCLUDES =  \
--I../../common/lib \
+-I../common/lib \
 -IApp \
 -IApp/core \
 -IApp/comfort \

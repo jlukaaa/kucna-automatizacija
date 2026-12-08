@@ -1,7 +1,7 @@
 extends: default
 ignore: |
   .git/
-  */firmware/
+  firmware/
 rules:
   line-length: disable
   document-start: disable
