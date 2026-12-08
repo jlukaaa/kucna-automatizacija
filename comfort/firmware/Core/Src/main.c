@@ -23,11 +23,8 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
+#include "app.h"
 #include "lan8742.h"
-#include "lwip/apps/mqtt.h"
-#include "sensor_math.h"
-#include <string.h>
-#include <stdio.h>
 
 /* USER CODE END Includes */
 
@@ -65,181 +62,7 @@ static void MX_ADC1_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-extern struct netif gnetif;
-static mqtt_client_t *mq;
-static volatile uint8_t mq_up = 0;
-static char mq_topic[64];
-static uint32_t mq_t_pub = 0, mq_t_try = 0;
 
-#define CFG_SW  "{\"name\":\"Svjetlo\",\"uniq_id\":\"stm32_led\",\"cmd_t\":\"komfor/led/set\"," \
-                "\"stat_t\":\"komfor/led/state\",\"avty_t\":\"komfor/status\"," \
-                "\"dev\":{\"ids\":[\"stm32_komfor\"],\"name\":\"STM32 gateway\",\"mf\":\"MikroE\"}}"
-#define CFG_UP  "{\"name\":\"Uptime\",\"uniq_id\":\"stm32_uptime\",\"stat_t\":\"komfor/uptime\"," \
-                "\"unit_of_meas\":\"s\",\"avty_t\":\"komfor/status\"," \
-                "\"dev\":{\"ids\":[\"stm32_komfor\"]}}"
-
-#define CFG_TEMP "{\"name\":\"Temperatura\",\"uniq_id\":\"komfor_temp_chip\",\"stat_t\":\"komfor/temperature\"," \
-                 "\"unit_of_meas\":\"°C\",\"dev_cla\":\"temperature\",\"avty_t\":\"komfor/status\"," \
-                 "\"dev\":{\"ids\":[\"stm32_komfor\"]}}"
-
-#define CFG_BTN1 "{\"name\":\"Taster 1\",\"uniq_id\":\"komfor_btn1\",\"stat_t\":\"komfor/button1\"," \
-                   "\"avty_t\":\"komfor/status\"," \
-                   "\"dev\":{\"ids\":[\"stm32_komfor\"]}}"
-
-#define CFG_BTN2 "{\"name\":\"Taster 2\",\"uniq_id\":\"komfor_btn2\",\"stat_t\":\"komfor/button2\"," \
-                   "\"avty_t\":\"komfor/status\"," \
-                   "\"dev\":{\"ids\":[\"stm32_komfor\"]}}"
-
-/*
- * ADC1: interni temperaturni senzor. VREF+ na kartici dolazi preko R24 sa mreze VREF
- * (nije 3.3 V), pa se stvarni VREF+ svaki put mjeri preko internog referenta VREFINT.
- */
-static uint16_t adc_read_channel(uint32_t channel) {
-  ADC_ChannelConfTypeDef c = {0};
-  c.Channel = channel;
-  c.Rank = 1;
-  c.SamplingTime = ADC_SAMPLETIME_480CYCLES;
-  if (HAL_ADC_ConfigChannel(&hadc1, &c) != HAL_OK) {
-    return 0;
-  }
-  uint16_t raw = 0;
-  HAL_ADC_Start(&hadc1);
-  if (HAL_ADC_PollForConversion(&hadc1, 10) == HAL_OK) {
-    raw = (uint16_t)HAL_ADC_GetValue(&hadc1);
-  }
-  HAL_ADC_Stop(&hadc1);
-  return raw;
-}
-
-static int adc_temp_read(int32_t *mC, uint32_t *vref_mv) {
-  uint16_t raw_ref = adc_read_channel(ADC_CHANNEL_VREFINT);
-  uint16_t raw_t = adc_read_channel(ADC_CHANNEL_TEMPSENSOR);
-  *vref_mv = sm_vref_mv_from_vrefint(raw_ref);
-  if (*vref_mv == 0 || raw_t == 0) {
-    return 0;
-  }
-  *mC = sm_temp_mC_from_adc(raw_t, *vref_mv);
-  return 1;
-}
-
-static uint8_t mq_stage = 0;
-static uint32_t mq_t_stage = 0;
-
-static void mq_pub(const char *t, const char *p, uint8_t retain) {
-  if (mq_up) mqtt_publish(mq, t, p, strlen(p), 0, retain, NULL, NULL);
-}
-static void mq_in_pub(void *arg, const char *topic, u32_t tot_len) {
-  strncpy(mq_topic, topic, sizeof(mq_topic) - 1);
-  mq_topic[sizeof(mq_topic) - 1] = 0;
-}
-static void mq_in_data(void *arg, const u8_t *data, u16_t len, u8_t flags) {
-  if (strcmp(mq_topic, "komfor/led/set") == 0 && len >= 2) {
-    int on = (data[0] == 'O' && data[1] == 'N');
-    HAL_GPIO_WritePin(GPIOE, GPIO_PIN_0, on ? GPIO_PIN_SET : GPIO_PIN_RESET);
-    mq_pub("komfor/led/state", on ? "ON" : "OFF", 1);
-  }
-}
-static void mq_sub_cb(void *arg, err_t err) {}
-static void mq_conn_cb(mqtt_client_t *c, void *arg, mqtt_connection_status_t st) {
-  if (st == MQTT_CONNECT_ACCEPTED) {
-    mq_up = 1;
-    mqtt_set_inpub_callback(c, mq_in_pub, mq_in_data, NULL);
-    mqtt_subscribe(c, "komfor/led/set", 0, mq_sub_cb, NULL);
-    mq_pub("komfor/status", "online", 1);
-    mq_stage = 1;
-    mq_t_stage = HAL_GetTick();
-  } else {
-    mq_up = 0;
-  }
-}
-/* Tasteri BTN1/BTN2 (PB0/PB1, pull-up): pritisnut = pin na 0. Debounce 30 ms. */
-static uint8_t btn_raw[2], btn_state[2], btn_pending = 0;
-static uint32_t btn_t[2];
-
-static void mq_process(void) {
-  uint32_t now = HAL_GetTick();
-  if (!mq_up) {
-    if (mq == NULL) mq = mqtt_client_new();
-    if (mq && netif_is_up(&gnetif) && now - mq_t_try >= 3000) {
-      mq_t_try = now;
-      ip_addr_t broker;
-      IP_ADDR4(&broker, 192, 168, 50, 1);
-      struct mqtt_connect_client_info_t ci;
-      memset(&ci, 0, sizeof(ci));
-      ci.client_id = "stm32-komfor";
-      ci.keep_alive = 30;
-      ci.will_topic = "komfor/status";
-      ci.will_msg = "offline";
-      ci.will_retain = 1;
-      mqtt_client_connect(mq, &broker, 1883, mq_conn_cb, NULL, &ci);
-    }
-    return;
-  }
-  if (!mqtt_client_is_connected(mq)) { mq_up = 0; return; }
-
-  if (mq_stage && now - mq_t_stage >= 300) {
-    mq_t_stage = now;
-    if (mq_stage == 1) {
-      mq_pub("homeassistant/switch/stm32_led/config", CFG_SW, 1);
-      mq_stage = 2;
-    } else if (mq_stage == 2) {
-      mq_pub("homeassistant/sensor/stm32_uptime/config", CFG_UP, 1);
-      mq_stage = 3;
-    } else if (mq_stage == 3) {
-      mq_pub("homeassistant/sensor/komfor_temp_chip/config", CFG_TEMP, 1);
-      mq_stage = 4;
-    } else if (mq_stage == 4) {
-      mq_pub("homeassistant/binary_sensor/komfor_btn1/config", CFG_BTN1, 1);
-      mq_stage = 5;
-    } else if (mq_stage == 5) {
-      mq_pub("homeassistant/binary_sensor/komfor_btn2/config", CFG_BTN2, 1);
-      mq_stage = 6;
-    } else {
-      mq_pub("komfor/led/state",
-             HAL_GPIO_ReadPin(GPIOE, GPIO_PIN_0) ? "ON" : "OFF", 1);
-      btn_pending = 3;
-      mq_stage = 0;
-    }
-    return;
-  }
-  {
-    static const uint16_t btn_pin[2] = {BTN1_Pin, BTN2_Pin};
-    for (int i = 0; i < 2; i++) {
-      uint8_t pr = (HAL_GPIO_ReadPin(GPIOB, btn_pin[i]) == GPIO_PIN_RESET);
-      if (pr != btn_raw[i]) {
-        btn_raw[i] = pr;
-        btn_t[i] = now;
-      } else if (pr != btn_state[i] && now - btn_t[i] >= 30) {
-        btn_state[i] = pr;
-        btn_pending |= (uint8_t)(1u << i);
-      }
-    }
-    for (int i = 0; i < 2; i++) {
-      if (btn_pending & (1u << i)) {
-        char t[] = "komfor/button1";
-        t[13] = (char)('1' + i);
-        mq_pub(t, btn_state[i] ? "ON" : "OFF", 1);
-        btn_pending &= (uint8_t)~(1u << i);
-        break; /* jedna objava po prolazu */
-      }
-    }
-  }
-
-  if (now - mq_t_pub >= 5000) {
-    mq_t_pub = now;
-    char b[16];
-    snprintf(b, sizeof(b), "%lu", (unsigned long)(now / 1000));
-    mq_pub("komfor/uptime", b, 0);
-    int32_t t_mC;
-    uint32_t vref_mv;
-    if (adc_temp_read(&t_mC, &vref_mv)) {
-      sm_format_milli(b, sizeof(b), t_mC);
-      mq_pub("komfor/temperature", b, 0);
-      snprintf(b, sizeof(b), "%lu", (unsigned long)vref_mv);
-      mq_pub("komfor/vref_mv", b, 0);
-    }
-  }
-}
 /* USER CODE END 0 */
 
 /**
@@ -278,6 +101,7 @@ int main(void)
 LAN8742.Is_Initialized = 0;     /* natjeraj drajver da ponovo traži PHY */
 LAN8742_Init(&LAN8742);
   netif_set_link_down(&gnetif);
+  app_init();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -288,7 +112,7 @@ LAN8742_Init(&LAN8742);
 
     /* USER CODE BEGIN 3 */
     MX_LWIP_Process();
-    mq_process();
+    app_process();
 
     static uint32_t t_chk = 0;
     if (HAL_GetTick() - t_chk >= 500) {

@@ -1,18 +1,44 @@
 #!/usr/bin/env bash
-# CubeMX pri svakom generisanju prepisuje Makefile. Ova skripta vraca putanje do
-# zajednickog koda (common/lib). Idempotentna je i radi i s CRLF Makefile-om.
+# CubeMX pri svakom generisanju prepisuje Makefile. Ova skripta vraca nase putanje:
+# zajednicki kod (common/lib) i aplikaciju (App/). Idempotentna je i radi i s CRLF Makefile-om.
 # Pokretanje: scripts/patch-makefile.sh comfort/firmware/Makefile
+# Novi izvorni fajl ili modul se dodaje u liste ispod.
 set -euo pipefail
 mf="${1:?putanja do Makefile-a, npr. comfort/firmware/Makefile}"
-src='../../common/lib/sensor_math.c'
-inc='-I../../common/lib'
+
+srcs=(
+  '../../common/lib/sensor_math.c'
+  'App/app.c'
+  'App/core/mqtt_app.c'
+  'App/comfort/comfort.c'
+)
+incs=(
+  '-I../../common/lib'
+  '-IApp'
+  '-IApp/core'
+  '-IApp/comfort'
+)
+
+src_block=''
+for s in "${srcs[@]}"; do src_block+="$s \\"$'\n'; done
+inc_block=''
+for i in "${incs[@]}"; do inc_block+="$i \\"$'\n'; done
+
+drop=()
+for s in "${srcs[@]}"; do drop+=(-e "$s \\"); done
+for i in "${incs[@]}"; do drop+=(-e "$i \\"); done
+
 tmp="$(mktemp)"
 sed -i 's/\r$//' "$mf"
-awk -v src="$src" -v inc="$inc" '
+awk -v src="$src_block" -v inc="$inc_block" '
   { print }
-  /^C_SOURCES = *\\$/  && !seen_src { print src " \\"; seen_src = 1 }
-  /^C_INCLUDES = *\\$/ && !seen_inc { print inc " \\"; seen_inc = 1 }
-' <(grep -vxF -e "$src \\" -e "$inc \\" "$mf") > "$tmp"
+  /^C_SOURCES = *\\$/  && !seen_src { printf "%s", src; seen_src = 1 }
+  /^C_INCLUDES = *\\$/ && !seen_inc { printf "%s", inc; seen_inc = 1 }
+' <(grep -vxF "${drop[@]}" "$mf") > "$tmp"
 cat "$tmp" > "$mf"
 rm -f "$tmp"
-grep -q -F "$src" "$mf" && grep -q -F -e "$inc" "$mf" && echo "OK: $mf zakrpljen"
+
+for s in "${srcs[@]}" "${incs[@]}"; do
+  grep -qxF -- "$s \\" "$mf" || { echo "GRESKA: $s nije u $mf" >&2; exit 1; }
+done
+echo "OK: $mf zakrpljen"
