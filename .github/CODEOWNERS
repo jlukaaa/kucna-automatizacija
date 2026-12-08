@@ -2,33 +2,28 @@
 # Jedan firmver: svako samostalno mijenja samo svoj App/<podsistem>/.
 # Zajednicko (main.c, .ioc, App/core, Makefile) mijenja se samo kroz zaseban issue i PR.
 #
-# TODO: kad kolege prihvate poziv u repo, zamijeni @KOLEGA_SIGURNOST i @KOLEGICA_ENERGIJA
-# njihovim GitHub imenima i otkomentarisi redove ispod (nepostojece ime kvari CODEOWNERS).
+# Vlasnici: komfor @jlukaaa, sigurnost @mirkovicmatija, energija @andjelaketa
 
-*                          @jlukaaa
+*                          @jlukaaa @mirkovicmatija @andjelaketa
 
 /comfort/                  @jlukaaa
 /firmware/App/comfort/     @jlukaaa
 
-/security/                 @jlukaaa
-/firmware/App/security/    @jlukaaa
-# /security/               @KOLEGA_SIGURNOST
-# /firmware/App/security/  @KOLEGA_SIGURNOST
+/security/                 @mirkovicmatija
+/firmware/App/security/    @mirkovicmatija
 
-/energy/                   @jlukaaa
-/firmware/App/energy/      @jlukaaa
-# /energy/                 @KOLEGICA_ENERGIJA
-# /firmware/App/energy/    @KOLEGICA_ENERGIJA
+/energy/                   @andjelaketa
+/firmware/App/energy/      @andjelaketa
 
-# Zajednicko: pregled traze svi (otkomentarisati poslije dodavanja kolega)
-/firmware/Core/            @jlukaaa
-/firmware/App/core/        @jlukaaa
-/firmware/App/app.c        @jlukaaa
-/firmware/*.ioc            @jlukaaa
-/firmware/Makefile         @jlukaaa
-/common/                   @jlukaaa
-/homeassistant/            @jlukaaa
-/docs/mqtt-contract.md     @jlukaaa
-/docs/pinout.md            @jlukaaa
+# Zajednicko: pregled traze sva tri vlasnika
+/firmware/Core/            @jlukaaa @mirkovicmatija @andjelaketa
+/firmware/App/core/        @jlukaaa @mirkovicmatija @andjelaketa
+/firmware/App/app.c        @jlukaaa @mirkovicmatija @andjelaketa
+/firmware/*.ioc            @jlukaaa @mirkovicmatija @andjelaketa
+/firmware/Makefile         @jlukaaa @mirkovicmatija @andjelaketa
+/common/                   @jlukaaa @mirkovicmatija @andjelaketa
+/homeassistant/            @jlukaaa @mirkovicmatija @andjelaketa
+/docs/mqtt-contract.md     @jlukaaa @mirkovicmatija @andjelaketa
+/docs/pinout.md            @jlukaaa @mirkovicmatija @andjelaketa
 /.github/                  @jlukaaa
 /scripts/                  @jlukaaa
