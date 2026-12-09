@@ -1,6 +1,6 @@
 # MQTT ugovor
 
-Jedan broker (Mosquitto, `192.168.50.1:1883`), tri podsistema. Pravila ispod provjerava `tests/py` nad izvornim kodom firmvera (`*/firmware/**/*.c`).
+Jedan broker (Mosquitto, `192.168.50.1:1883`), tri podsistema. Pravila ispod provjerava `tests/py` nad izvornim kodom firmvera (`firmware/App/**/*.c`).
 
 ## Namespace-ovi
 

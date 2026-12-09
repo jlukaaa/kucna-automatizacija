@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 # CubeMX pri svakom generisanju prepisuje Makefile. Ova skripta vraca nase putanje:
 # zajednicki kod (common/lib) i aplikaciju (App/). Idempotentna je i radi i s CRLF Makefile-om.
-# Pokretanje: scripts/patch-makefile.sh comfort/firmware/Makefile
+# Pokretanje: scripts/patch-makefile.sh firmware/Makefile
 # Novi izvorni fajl ili modul se dodaje u liste ispod.
 set -euo pipefail
-mf="${1:?putanja do Makefile-a, npr. comfort/firmware/Makefile}"
+mf="${1:?putanja do Makefile-a, npr. firmware/Makefile}"
 
 srcs=(
-  '../../common/lib/sensor_math.c'
+  '../common/lib/sensor_math.c'
   'App/app.c'
   'App/core/mqtt_app.c'
   'App/comfort/comfort.c'
 )
 incs=(
-  '-I../../common/lib'
+  '-I../common/lib'
   '-IApp'
   '-IApp/core'
   '-IApp/comfort'

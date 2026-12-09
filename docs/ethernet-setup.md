@@ -18,9 +18,9 @@ Ako enp7s0 izgubi adresu:
 
 ## Flash
 
-    make -C comfort/firmware -j4
+    make -C firmware -j4
     pkill openocd
-    openocd -f interface/cmsis-dap.cfg -c "transport select swd" -f target/stm32f4x.cfg -c "program comfort/firmware/build/komfor.elf verify reset exit"
+    openocd -f interface/cmsis-dap.cfg -c "transport select swd" -f target/stm32f4x.cfg -c "program firmware/build/komfor.elf verify reset exit"
 
 **Poslije fleša izvuci i vrati USB kabl ploče** (poznat problem: PHY poslije reseta ostane u lošem stanju, vidi issue o PHY resetu). Sačekaj oko 15 s.
 

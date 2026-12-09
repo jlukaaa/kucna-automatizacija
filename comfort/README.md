@@ -2,11 +2,11 @@
 
 Gateway ploča **MikroE Fusion for STM32 v8** (STM32F407ZGT6): Ethernet (RMII + LAN8720A) → lwIP → MQTT → Mosquitto → Home Assistant.
 
-- Firmver (CubeMX Makefile projekat): [`firmware/`](firmware/) (`komfor.ioc` je izvor istine za pinove i takt)
-- Struktura koda: `firmware/App/` (modul komfor + zajednicki MQTT sloj), vidi [`docs/architecture.md`](../docs/architecture.md)
+- Firmver je zajednicki za sve podsisteme: [`../firmware/`](../firmware/) (`komfor.ioc` je izvor istine za pinove i takt)
+- Kod komfora: [`../firmware/App/comfort/`](../firmware/App/comfort/); struktura i novi moduli: [`docs/architecture.md`](../docs/architecture.md)
 - MQTT namespace: `komfor/`, `uniq_id` prefiks: `komfor_`
-- Build: `make -C comfort/firmware -j4`
-- Flash: `openocd -f interface/cmsis-dap.cfg -c "transport select swd" -f target/stm32f4x.cfg -c "program comfort/firmware/build/komfor.elf verify reset exit"`
+- Build: `make -C firmware -j4`
+- Flash: `openocd -f interface/cmsis-dap.cfg -c "transport select swd" -f target/stm32f4x.cfg -c "program firmware/build/komfor.elf verify reset exit"`
 
 ## Poznata ogranicenja
 

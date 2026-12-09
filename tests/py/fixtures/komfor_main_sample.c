@@ -1,4 +1,4 @@
-/* Primjer izvora u stilu comfort/firmware/Core/Src/main.c */
+/* Primjer izvora u stilu firmware/App/comfort/comfort.c */
 #include <string.h>
 
 #define CFG_SW  "{\"name\":\"Svjetlo\",\"uniq_id\":\"komfor_led\",\"cmd_t\":\"komfor/led/set\"," \

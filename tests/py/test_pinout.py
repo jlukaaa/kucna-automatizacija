@@ -22,7 +22,7 @@ def test_pinout_has_no_duplicate_pins():
 def test_every_ioc_pin_is_documented():
     documented = set(doc_pins())
     missing = []
-    for ioc in sorted(ROOT.glob("*/firmware/*.ioc")):
+    for ioc in sorted(ROOT.glob("firmware/*.ioc")):
         for pin in IOC_PIN_RE.findall(ioc.read_text(encoding="utf-8", errors="replace")):
             if pin not in documented:
                 missing.append(f"{pin} ({ioc.relative_to(ROOT)})")

@@ -1,11 +1,34 @@
-# Popunjava scripts/bootstrap-github.sh (GitHub korisnicka imena).
 # CODEOWNERS automatski trazi review od vlasnika dijela koda koji PR dira.
-*                  @jlukaaa
-/comfort/          @jlukaaa
-/security/         @jlukaaa
-/energy/           @jlukaaa
-/common/           @jlukaaa @jlukaaa @jlukaaa
-/homeassistant/    @jlukaaa @jlukaaa @jlukaaa
-/docs/mqtt-contract.md @jlukaaa @jlukaaa @jlukaaa
-/.github/          @jlukaaa
-/scripts/          @jlukaaa
+# Jedan firmver: svako samostalno mijenja samo svoj App/<podsistem>/.
+# Zajednicko (main.c, .ioc, App/core, Makefile) mijenja se samo kroz zaseban issue i PR.
+#
+# TODO: kad kolege prihvate poziv u repo, zamijeni @KOLEGA_SIGURNOST i @KOLEGICA_ENERGIJA
+# njihovim GitHub imenima i otkomentarisi redove ispod (nepostojece ime kvari CODEOWNERS).
+
+*                          @jlukaaa
+
+/comfort/                  @jlukaaa
+/firmware/App/comfort/     @jlukaaa
+
+/security/                 @jlukaaa
+/firmware/App/security/    @jlukaaa
+# /security/               @KOLEGA_SIGURNOST
+# /firmware/App/security/  @KOLEGA_SIGURNOST
+
+/energy/                   @jlukaaa
+/firmware/App/energy/      @jlukaaa
+# /energy/                 @KOLEGICA_ENERGIJA
+# /firmware/App/energy/    @KOLEGICA_ENERGIJA
+
+# Zajednicko: pregled traze svi (otkomentarisati poslije dodavanja kolega)
+/firmware/Core/            @jlukaaa
+/firmware/App/core/        @jlukaaa
+/firmware/App/app.c        @jlukaaa
+/firmware/*.ioc            @jlukaaa
+/firmware/Makefile         @jlukaaa
+/common/                   @jlukaaa
+/homeassistant/            @jlukaaa
+/docs/mqtt-contract.md     @jlukaaa
+/docs/pinout.md            @jlukaaa
+/.github/                  @jlukaaa
+/scripts/                  @jlukaaa

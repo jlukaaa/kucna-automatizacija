@@ -1,18 +1,25 @@
 'area: comfort':
   - changed-files:
-      - any-glob-to-any-file: 'comfort/**'
+      - any-glob-to-any-file: ['comfort/**', 'firmware/App/comfort/**']
 'area: security':
   - changed-files:
-      - any-glob-to-any-file: 'security/**'
+      - any-glob-to-any-file: ['security/**', 'firmware/App/security/**']
 'area: energy':
   - changed-files:
-      - any-glob-to-any-file: 'energy/**'
+      - any-glob-to-any-file: ['energy/**', 'firmware/App/energy/**']
 'area: ha':
   - changed-files:
       - any-glob-to-any-file: 'homeassistant/**'
 'area: common':
   - changed-files:
-      - any-glob-to-any-file: ['common/**', 'tests/**']
+      - any-glob-to-any-file:
+          - 'common/**'
+          - 'tests/**'
+          - 'firmware/App/core/**'
+          - 'firmware/App/app.*'
+          - 'firmware/Core/**'
+          - 'firmware/*.ioc'
+          - 'firmware/Makefile'
 'area: docs':
   - changed-files:
       - any-glob-to-any-file: ['docs/**', '*.md']

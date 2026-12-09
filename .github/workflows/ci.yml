@@ -56,24 +56,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi make
-      - name: Build every subsystem that has a Makefile
+      - name: Build firmware
         run: |
-          built=0
-          for mf in */firmware/Makefile; do
-            [ -f "$mf" ] || continue
-            dir=$(dirname "$mf")
-            echo "::group::build $dir"
-            make -C "$dir" -j"$(nproc)"
-            arm-none-eabi-size "$dir"/build/*.elf
-            echo "::endgroup::"
-            built=$((built + 1))
-          done
-          echo "Built $built firmware project(s)"
+          make -C firmware -j"$(nproc)"
+          arm-none-eabi-size firmware/build/*.elf
       - uses: actions/upload-artifact@v7
         with:
           name: firmware
           path: |
-            */firmware/build/*.elf
-            */firmware/build/*.bin
-            */firmware/build/*.hex
+            firmware/build/*.elf
+            firmware/build/*.bin
+            firmware/build/*.hex
           if-no-files-found: ignore

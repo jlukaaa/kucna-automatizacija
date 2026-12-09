@@ -1,6 +1,7 @@
 """Provjera MQTT ugovora (docs/mqtt-contract.md) nad izvornim kodom firmvera.
 
-Cita *.c/*.h fajlove podsistema, izvlaci Home Assistant discovery JSON iz
+Cita *.c/*.h fajlove modula (firmware/App/<podsistem>/) i zajednickog koda
+(firmware/App/core i firmware/App/*.c), izvlaci Home Assistant discovery JSON iz
 #define makroa (C stringovi spojeni sa \\ na kraju reda), topic literale i
 client_id, pa provjerava pravila ugovora.
 """
@@ -9,6 +10,8 @@ import re
 from pathlib import Path
 
 NAMESPACES = {"comfort": "komfor", "security": "sigurnost", "energy": "energija"}
+SHARED = "core"  # zajednicki kod (firmware/App/core, firmware/App/*.c): bez provjere namespace-a
+FIRMWARE_DIR = "firmware"
 SKIP_DIRS = {"Drivers", "Middlewares", "build", ".git"}
 
 DEFINE_RE = re.compile(r"^[ \t]*#[ \t]*define[ \t]+(\w+)[ \t]+((?:[^\n]*\\\n)*[^\n]*)", re.M)
@@ -51,18 +54,25 @@ def load_legacy(path):
     )
 
 
+def _read_tree(base, root):
+    files = {}
+    if base.is_dir():
+        for p in sorted(base.rglob("*")):
+            if p.suffix in (".c", ".h") and not (set(p.relative_to(base).parts) & SKIP_DIRS):
+                files[str(p.relative_to(root))] = p.read_text(errors="replace")
+    return files
+
+
 def collect_sources(root):
-    """{podsistem: {putanja: tekst}} za sve izvorne fajlove firmvera."""
+    """{podsistem: {putanja: tekst}}: moduli u firmware/App/<podsistem>/ i zajednicki kod pod kljucem 'core'."""
     root = Path(root)
-    sources = {}
-    for sub in NAMESPACES:
-        files = {}
-        base = root / sub / "firmware"
-        if base.is_dir():
-            for p in sorted(base.rglob("*")):
-                if p.suffix in (".c", ".h") and not (set(p.relative_to(base).parts) & SKIP_DIRS):
-                    files[str(p.relative_to(root))] = p.read_text(errors="replace")
-        sources[sub] = files
+    app = root / FIRMWARE_DIR / "App"
+    sources = {sub: _read_tree(app / sub, root) for sub in NAMESPACES}
+    shared = _read_tree(app / "core", root)
+    if app.is_dir():
+        for p in sorted(app.glob("*.[ch]")):
+            shared[str(p.relative_to(root))] = p.read_text(errors="replace")
+    sources[SHARED] = shared
     return sources
 
 
@@ -74,8 +84,14 @@ def check_sources(sources, legacy=frozenset()):
     config_objs = []
 
     for sub, files in sources.items():
-        ns = NAMESPACES[sub]
+        ns = NAMESPACES.get(sub)  # None za zajednicki kod
         for path, text in files.items():
+            if ns is None:
+                for cid in CLIENT_ID_RE.findall(text):
+                    if cid in client_ids:
+                        problems.append(f"{path}: client_id '{cid}' vec koristi {client_ids[cid]}")
+                    client_ids[cid] = path
+                continue
             for macro, obj, err in extract_payloads(text):
                 where = f"{path}:{macro}"
                 if err:

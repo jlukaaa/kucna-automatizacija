@@ -7,7 +7,7 @@ pin se ne vidi dok ne zakaze, pa se ovdje evidentira **prije** nego sto se doda 
 koristi. Test `tests/py/test_pinout.py` pada ako se isti pin pojavi dva puta ili ako je pin
 iz `.ioc` fajla izostavljen ovdje.
 
-Izvor istine za trenutno stanje je `comfort/firmware/komfor.ioc`.
+Izvor istine za trenutno stanje je `firmware/komfor.ioc`.
 
 ## Pinovi
 
