@@ -37,6 +37,9 @@ BUILD_DIR = build
 # C sources
 C_SOURCES =  \
 ../../common/lib/sensor_math.c \
+App/app.c \
+App/core/mqtt_app.c \
+App/comfort/comfort.c \
 Core/Src/main.c \
 Core/Src/stm32f4xx_it.c \
 Core/Src/stm32f4xx_hal_msp.c \
@@ -205,6 +208,9 @@ AS_INCLUDES =
 # C includes
 C_INCLUDES =  \
 -I../../common/lib \
+-IApp \
+-IApp/core \
+-IApp/comfort \
 -ILWIP/App \
 -ILWIP/Target \
 -ICore/Inc \
