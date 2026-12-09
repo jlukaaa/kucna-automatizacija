@@ -1,0 +1,61 @@
+# Mapa pinova i periferija
+
+Jedan firmver na jednoj ploci znaci da podsistemi dijele iste pinove i periferije. Duplirani
+pin se ne vidi dok ne zakaze, pa se ovdje evidentira **prije** nego sto se doda u CubeMX.
+
+**Pravilo:** novi pin se prvo upise u ovu tabelu (u istom PR-u kao i `.ioc`), pa tek onda
+koristi. Test `tests/py/test_pinout.py` pada ako se isti pin pojavi dva puta ili ako je pin
+iz `.ioc` fajla izostavljen ovdje.
+
+Izvor istine za trenutno stanje je `comfort/firmware/komfor.ioc`.
+
+## Pinovi
+
+Status: `u upotrebi` (u `.ioc`), `predlozeno` (jos nije u `.ioc`, treba potvrditi).
+
+| Pin | Funkcija | Podsistem | Status | Napomena |
+|---|---|---|---|---|
+| `PH0` | OSC_IN (HSE) | zajednicko | u upotrebi | HSE 25 MHz (`HSE_VALUE`) |
+| `PH1` | OSC_OUT (HSE) | zajednicko | u upotrebi | |
+| `PA13` | SWDIO | zajednicko | u upotrebi | programiranje i debug |
+| `PA14` | SWCLK | zajednicko | u upotrebi | programiranje i debug |
+| `PA8` | RCC_MCO_1 | zajednicko | u upotrebi | 50 MHz referentni takt za PHY (LAN8720A) |
+| `PA1` | ETH_REF_CLK | zajednicko | u upotrebi | Ethernet RMII |
+| `PA2` | ETH_MDIO | zajednicko | u upotrebi | Ethernet RMII |
+| `PA7` | ETH_CRS_DV | zajednicko | u upotrebi | Ethernet RMII |
+| `PB11` | ETH_TX_EN | zajednicko | u upotrebi | Ethernet RMII |
+| `PB12` | ETH_TXD0 | zajednicko | u upotrebi | Ethernet RMII |
+| `PB13` | ETH_TXD1 | zajednicko | u upotrebi | Ethernet RMII |
+| `PC1` | ETH_MDC | zajednicko | u upotrebi | Ethernet RMII |
+| `PC4` | ETH_RXD0 | zajednicko | u upotrebi | Ethernet RMII |
+| `PC5` | ETH_RXD1 | zajednicko | u upotrebi | Ethernet RMII |
+| `PB0` | BTN1 (GPIO ulaz, pull-up) | komfor | u upotrebi | taster PORTB, pritisnut = 0 |
+| `PB1` | BTN2 (GPIO ulaz, pull-up) | komfor | u upotrebi | taster PORTB, pritisnut = 0 |
+| `PE0` | LED (GPIO izlaz) | komfor | u upotrebi | LED PORTE, prekidac "Svjetlo" u HA |
+| `PB8` | I2C1_SCL | komfor | predlozeno | senzori preko Cat6 kabla (#39); potvrditi skeniranjem, alternativa PB6/PB7 |
+| `PB9` | I2C1_SDA | komfor | predlozeno | vidi `PB8` |
+
+Sigurnost i energija: dopisati redove ovdje (isti format: pin, funkcija, podsistem, status,
+napomena), prije nego pin dodaju u CubeMX.
+
+## Periferije bez pina
+
+| Periferija | Ko koristi | Napomena |
+|---|---|---|
+| ADC1 (kanali TEMPSENSOR i VREFINT) | komfor | polling, `adc_read_channel()` u `App/comfort/comfort.c`; novi kanali drugih podsistema idu preko istog ADC1 (ne preko drugog bez dogovora) |
+| ETH + LwIP | zajednicko | MQTT sloj u `App/core/mqtt_app.c` |
+| SysTick | zajednicko | HAL vremenska baza (`HAL_GetTick`), prioritet 15 |
+
+Slobodno (nije zauzeto u CubeMX projektu): tajmeri, I2C, SPI, USART, DMA. Prije upotrebe
+dopisati u tabelu iznad.
+
+## Napomene o ploci (MikroE Fusion for STM32 v8)
+
+- **Tasteri:** prekidac SW3 (BUTTONS) za PORTB mora biti na **LOW** da pritisak spusta pin na 0.
+  PORTA tastere ne dirati dok je Ethernet spojen (PA1, PA2, PA7), isto i B11-B13: taster bi
+  povukao RMII liniju i srusio vezu.
+- **PORT LED-ice** (prekidaci SW4/SW5) opterecuju pin preko otpornika; za I2C pinove (PB8, PB9)
+  provjeriti da LED-ice tog porta ne smetaju (isprobati sa iskljucenim).
+- **VREF+** kartice nije 3,3 V, nego oko 2,05 V (preko R24 sa mreze `VREF`), pa se mjeri
+  preko VREFINT-a (vidi `App/comfort/comfort.c`).
+- Poslije reseta ili flesa MCU-a PHY zna ostati u losem stanju: izvuci USB na oko 15 s (issue #9).
