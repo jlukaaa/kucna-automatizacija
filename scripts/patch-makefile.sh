@@ -8,11 +8,13 @@ mf="${1:?putanja do Makefile-a, npr. firmware/Makefile}"
 
 srcs=(
   '../common/lib/sensor_math.c'
+  '../common/lib/dali_frame.c'
   'App/app.c'
   'App/core/mqtt_app.c'
   'App/comfort/comfort.c'
   'App/comfort/climate.c'
   'App/comfort/ambient.c'
+  'App/comfort/dali.c'
 )
 incs=(
   '-I../common/lib'
