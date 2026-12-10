@@ -40,6 +40,7 @@ C_SOURCES =  \
 ../common/lib/dali_frame.c \
 App/app.c \
 App/core/mqtt_app.c \
+App/core/phy_recover.c \
 App/comfort/comfort.c \
 App/comfort/climate.c \
 App/comfort/ambient.c \

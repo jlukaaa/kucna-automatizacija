@@ -24,6 +24,7 @@
 /* USER CODE BEGIN Includes */
 
 #include "app.h"
+#include "phy_recover.h"
 #include "lan8742.h"
 
 /* USER CODE END Includes */
@@ -105,8 +106,11 @@ int main(void)
   MX_I2C2_Init();
   /* USER CODE BEGIN 2 */
   HAL_Delay(300);                 /* PHY treba vremena nakon dolaska sata */
-LAN8742.Is_Initialized = 0;     /* natjeraj drajver da ponovo traži PHY */
-LAN8742_Init(&LAN8742);
+  LAN8742.Is_Initialized = 0;     /* natjeraj drajver da ponovo traži PHY */
+  LAN8742_Init(&LAN8742);
+  phy_recover();                  /* issue #9: power-down + soft reset PHY-a */
+  LAN8742.Is_Initialized = 0;
+  LAN8742_Init(&LAN8742);
   netif_set_link_down(&gnetif);
   app_init();
   /* USER CODE END 2 */
@@ -120,6 +124,7 @@ LAN8742_Init(&LAN8742);
     /* USER CODE BEGIN 3 */
     MX_LWIP_Process();
     app_process();
+    phy_dbg_poll(HAL_GetTick());
 
     static uint32_t t_chk = 0;
     if (HAL_GetTick() - t_chk >= 500) {
