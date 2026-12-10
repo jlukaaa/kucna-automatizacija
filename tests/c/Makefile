@@ -1,7 +1,7 @@
 CC ?= gcc
 CFLAGS := -std=c11 -Wall -Wextra -Werror -O0 -g -fsanitize=address,undefined -I../../common/lib -I.
 BUILD := build
-TESTS := test_sensor_math
+TESTS := test_sensor_math test_dali_frame
 
 .PHONY: test clean
 
@@ -10,6 +10,9 @@ test: $(addprefix $(BUILD)/,$(TESTS))
 
 $(BUILD)/test_sensor_math: test_sensor_math.c ../../common/lib/sensor_math.c minitest.h | $(BUILD)
 	$(CC) $(CFLAGS) test_sensor_math.c ../../common/lib/sensor_math.c -o $@
+
+$(BUILD)/test_dali_frame: test_dali_frame.c ../../common/lib/dali_frame.c ../../common/lib/dali_frame.h minitest.h | $(BUILD)
+	$(CC) $(CFLAGS) test_dali_frame.c ../../common/lib/dali_frame.c -o $@
 
 $(BUILD):
 	mkdir -p $@
