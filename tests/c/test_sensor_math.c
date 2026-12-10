@@ -95,6 +95,15 @@ static void test_hs3001(void) {
   CHECK_EQ(0, sm_hs3001_decode(status_hi, &t, &rh));
 }
 
+static void test_veml6035(void) {
+  CHECK_EQ(0, sm_veml6035_lux_milli(0));
+  CHECK_EQ(102, sm_veml6035_lux_milli(1));
+  /* 1480 odbiraka * 0.1024 = 151.552 lx */
+  CHECK_NEAR(151552, sm_veml6035_lux_milli(1480), 1);
+  /* maksimum 16 bita: oko 6710 lx */
+  CHECK_NEAR(6710000, sm_veml6035_lux_milli(65535), 1000);
+}
+
 int main(void) {
   test_vsense();
   test_temperature();
@@ -102,5 +111,6 @@ int main(void) {
   test_format_truncation();
   test_vref();
   test_hs3001();
+  test_veml6035();
   return MT_RESULT();
 }

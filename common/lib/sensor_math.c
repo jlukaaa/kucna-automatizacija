@@ -38,6 +38,11 @@ int sm_hs3001_decode(const uint8_t buf[4], int32_t *temp_mC, uint32_t *rh_milli)
   return 1;
 }
 
+int32_t sm_veml6035_lux_milli(uint16_t counts) {
+  /* 0.1024 lx = 102.4 mlx = 1024 / 10 */
+  return (int32_t)(((uint64_t)counts * 1024 + 5) / 10);
+}
+
 uint32_t sm_vref_mv_from_vrefint(uint16_t raw_vrefint) {
   if (raw_vrefint == 0) {
     return 0;

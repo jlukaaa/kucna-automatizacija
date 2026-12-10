@@ -41,6 +41,7 @@ App/app.c \
 App/core/mqtt_app.c \
 App/comfort/comfort.c \
 App/comfort/climate.c \
+App/comfort/ambient.c \
 Core/Src/main.c \
 Core/Src/stm32f4xx_it.c \
 Core/Src/stm32f4xx_hal_msp.c \

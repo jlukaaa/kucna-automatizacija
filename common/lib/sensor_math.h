@@ -41,4 +41,11 @@ uint32_t sm_vref_mv_from_vrefint(uint16_t raw_vrefint);
  */
 int sm_hs3001_decode(const uint8_t buf[4], int32_t *temp_mC, uint32_t *rh_milli);
 
+/*
+ * Vishay VEML6035 (Ambient 11 click, I2C adresa 0x29), ALS registar 0x04 (16 bita).
+ * Rezolucija pri postavkama koje koristimo (SENS = 1 [1/8], DG = 0, GAIN = 0, IT = 100 ms)
+ * je 0.1024 lx po odbirku, maksimum oko 6710 lx. Vraca osvijetljenost u milli-luksima.
+ */
+int32_t sm_veml6035_lux_milli(uint16_t counts);
+
 #endif /* SENSOR_MATH_H */

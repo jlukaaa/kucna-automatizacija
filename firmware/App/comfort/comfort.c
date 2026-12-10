@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "ambient.h"
 #include "climate.h"
 #include "main.h"
 #include "mqtt_app.h"
@@ -42,6 +43,7 @@ static const mqtt_discovery_t discovery[] = {
     {"homeassistant/binary_sensor/komfor_btn2/config", CFG_BTN2},
     {"homeassistant/sensor/komfor_temp_room/config", CFG_ROOM_TEMP},
     {"homeassistant/sensor/komfor_hum_room/config", CFG_ROOM_HUM},
+    {"homeassistant/sensor/komfor_lux_room/config", CFG_ROOM_LUX},
 };
 
 static const char *const subscriptions[] = {
@@ -125,7 +127,7 @@ static uint32_t chip_vref_mv;
 static uint32_t room_rh_milli = UINT32_MAX;
 
 /* Periodicne objave: jedna po prolazu petlje (lwIP bafer je mali), neuspjela se ponavlja. */
-enum { PUB_UPTIME, PUB_CHIP_TEMP, PUB_VREF, PUB_ROOM_TEMP, PUB_ROOM_HUM, PUB_DONE };
+enum { PUB_UPTIME, PUB_CHIP_TEMP, PUB_VREF, PUB_ROOM_TEMP, PUB_ROOM_HUM, PUB_ROOM_LUX, PUB_DONE };
 
 static int publish_next(uint8_t step) {
   char b[16];
@@ -158,6 +160,12 @@ static int publish_next(uint8_t step) {
       }
       sm_format_milli(b, sizeof(b), (int32_t)room_rh_milli);
       return mqtt_app_publish("komfor/room_humidity", b, 0);
+    case PUB_ROOM_LUX:
+      if (!ambient_get(&t_mC)) {
+        return 1; /* senzor nije spojen */
+      }
+      sm_format_milli(b, sizeof(b), t_mC);
+      return mqtt_app_publish("komfor/room_lux", b, 0);
     default:
       return 1;
   }
@@ -169,6 +177,7 @@ static void comfort_process(uint32_t now) {
 
   buttons_scan(now);
   climate_process(now);
+  ambient_process(now);
   if (!mqtt_app_ready()) {
     return;
   }
