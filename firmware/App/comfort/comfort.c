@@ -4,9 +4,11 @@
  */
 #include "comfort.h"
 
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
+#include "climate.h"
 #include "main.h"
 #include "mqtt_app.h"
 #include "sensor_math.h"
@@ -38,6 +40,8 @@ static const mqtt_discovery_t discovery[] = {
     {"homeassistant/sensor/komfor_temp_chip/config", CFG_TEMP},
     {"homeassistant/binary_sensor/komfor_btn1/config", CFG_BTN1},
     {"homeassistant/binary_sensor/komfor_btn2/config", CFG_BTN2},
+    {"homeassistant/sensor/komfor_temp_room/config", CFG_ROOM_TEMP},
+    {"homeassistant/sensor/komfor_hum_room/config", CFG_ROOM_HUM},
 };
 
 static const char *const subscriptions[] = {
@@ -113,33 +117,78 @@ static void publish_led_state(void) {
   mqtt_app_publish("komfor/led/state", HAL_GPIO_ReadPin(GPIOE, GPIO_PIN_0) ? "ON" : "OFF", 1);
 }
 
+static void comfort_init(void) {
+  climate_init();
+}
+
+static uint32_t chip_vref_mv;
+static uint32_t room_rh_milli = UINT32_MAX;
+
+/* Periodicne objave: jedna po prolazu petlje (lwIP bafer je mali), neuspjela se ponavlja. */
+enum { PUB_UPTIME, PUB_CHIP_TEMP, PUB_VREF, PUB_ROOM_TEMP, PUB_ROOM_HUM, PUB_DONE };
+
+static int publish_next(uint8_t step) {
+  char b[16];
+  int32_t t_mC;
+  uint32_t vref_mv, rh_milli;
+  switch (step) {
+    case PUB_UPTIME:
+      snprintf(b, sizeof(b), "%lu", (unsigned long)(HAL_GetTick() / 1000));
+      return mqtt_app_publish("komfor/uptime", b, 0);
+    case PUB_CHIP_TEMP:
+      if (!adc_temp_read(&t_mC, &vref_mv)) {
+        return 1; /* nema ocitanja: preskoci i temperaturu i VREF */
+      }
+      sm_format_milli(b, sizeof(b), t_mC);
+      chip_vref_mv = vref_mv;
+      return mqtt_app_publish("komfor/temperature", b, 0);
+    case PUB_VREF:
+      snprintf(b, sizeof(b), "%lu", (unsigned long)chip_vref_mv);
+      return mqtt_app_publish("komfor/vref_mv", b, 0);
+    case PUB_ROOM_TEMP:
+      if (!climate_get(&t_mC, &rh_milli)) {
+        return 1; /* senzor nije spojen: preskoci i temperaturu i vlaznost */
+      }
+      room_rh_milli = rh_milli;
+      sm_format_milli(b, sizeof(b), t_mC);
+      return mqtt_app_publish("komfor/room_temp", b, 0);
+    case PUB_ROOM_HUM:
+      if (room_rh_milli == UINT32_MAX) {
+        return 1;
+      }
+      sm_format_milli(b, sizeof(b), (int32_t)room_rh_milli);
+      return mqtt_app_publish("komfor/room_humidity", b, 0);
+    default:
+      return 1;
+  }
+}
+
 static void comfort_process(uint32_t now) {
   static uint32_t t_pub;
+  static uint8_t pub_step = PUB_DONE;
 
   buttons_scan(now);
+  climate_process(now);
   if (!mqtt_app_ready()) {
     return;
   }
   buttons_publish();
 
-  if (now - t_pub >= 5000) {
+  if (pub_step == PUB_DONE && now - t_pub >= 5000) {
     t_pub = now;
-    char b[16];
-    snprintf(b, sizeof(b), "%lu", (unsigned long)(now / 1000));
-    mqtt_app_publish("komfor/uptime", b, 0);
-    int32_t t_mC;
-    uint32_t vref_mv;
-    if (adc_temp_read(&t_mC, &vref_mv)) {
-      sm_format_milli(b, sizeof(b), t_mC);
-      mqtt_app_publish("komfor/temperature", b, 0);
-      snprintf(b, sizeof(b), "%lu", (unsigned long)vref_mv);
-      mqtt_app_publish("komfor/vref_mv", b, 0);
-    }
+    pub_step = PUB_UPTIME;
+    chip_vref_mv = 0;
+    room_rh_milli = UINT32_MAX;
+  }
+  if (pub_step != PUB_DONE && publish_next(pub_step)) {
+    pub_step++;
   }
 }
 
 static void comfort_on_ready(void) {
   publish_led_state();
+  const char *scan = climate_scan_result();
+  mqtt_app_publish("komfor/i2c_scan", scan[0] ? scan : "none", 1); /* dijagnostika: adrese nadjene na I2C1 */
   btn_pending = (1u << BTN_COUNT) - 1; /* objavi pocetno stanje oba tastera */
 }
 
@@ -155,7 +204,7 @@ static int comfort_on_message(const char *topic, const uint8_t *data, uint16_t l
 
 const app_module_t comfort_module = {
     .name = "comfort",
-    .init = NULL,
+    .init = comfort_init,
     .process = comfort_process,
     .on_ready = comfort_on_ready,
     .on_message = comfort_on_message,

@@ -25,6 +25,19 @@ int sm_format_milli(char *buf, size_t size, int32_t milli) {
                   (unsigned long)(a / 1000), (unsigned long)(a % 1000));
 }
 
+#define SM_HS3001_FULL_SCALE 16383 /* 2^14 - 1 */
+
+int sm_hs3001_decode(const uint8_t buf[4], int32_t *temp_mC, uint32_t *rh_milli) {
+  if ((buf[0] >> 6) != 0) {
+    return 0; /* status nije "vazeci podatak" */
+  }
+  uint32_t hum = (((uint32_t)buf[0] << 8) | buf[1]) & 0x3FFF;
+  uint32_t tmp = (((uint32_t)buf[2] << 8) | buf[3]) >> 2;
+  *rh_milli = (uint32_t)(((uint64_t)hum * 100000 + SM_HS3001_FULL_SCALE / 2) / SM_HS3001_FULL_SCALE);
+  *temp_mC = (int32_t)(((int64_t)tmp * 165000 + SM_HS3001_FULL_SCALE / 2) / SM_HS3001_FULL_SCALE) - 40000;
+  return 1;
+}
+
 uint32_t sm_vref_mv_from_vrefint(uint16_t raw_vrefint) {
   if (raw_vrefint == 0) {
     return 0;

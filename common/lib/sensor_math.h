@@ -32,4 +32,13 @@ int sm_format_milli(char *buf, size_t size, int32_t milli);
  */
 uint32_t sm_vref_mv_from_vrefint(uint16_t raw_vrefint);
 
+/*
+ * Renesas HS3001 (Temp&Hum 17 click, I2C adresa 0x44): odgovor na "data fetch" su 4 bajta.
+ *   bajt 0-1: bitovi 15:14 = status (0 = vazeci podatak, 1 = zastarjeli), 13:0 = vlaznost (14 bita)
+ *   bajt 2-3: bitovi 15:2 = temperatura (14 bita), bitovi 1:0 se ne koriste
+ *   RH[%] = vlaznost / (2^14 - 1) * 100,  T[C] = temperatura / (2^14 - 1) * 165 - 40
+ * Vraca 1 i popunjava izlaz samo ako je status "vazeci podatak", inace 0.
+ */
+int sm_hs3001_decode(const uint8_t buf[4], int32_t *temp_mC, uint32_t *rh_milli);
+
 #endif /* SENSOR_MATH_H */

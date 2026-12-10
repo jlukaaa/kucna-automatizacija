@@ -60,11 +60,47 @@ static void test_vref(void) {
   CHECK_NEAR(25000, sm_temp_mC_from_adc(1520, 2048), 300);
 }
 
+static void test_hs3001(void) {
+  int32_t t;
+  uint32_t rh;
+  /* donja granica: sve nule -> -40 C, 0 %RH */
+  const uint8_t lo[4] = {0x00, 0x00, 0x00, 0x00};
+  CHECK_EQ(1, sm_hs3001_decode(lo, &t, &rh));
+  CHECK_EQ(-40000, t);
+  CHECK_EQ(0, rh);
+  /* gornja granica: 14 jedinica -> +125 C, 100 %RH (nizi bitovi temperature se ignorisu) */
+  const uint8_t hi[4] = {0x3F, 0xFF, 0xFF, 0xFF};
+  CHECK_EQ(1, sm_hs3001_decode(hi, &t, &rh));
+  CHECK_EQ(125000, t);
+  CHECK_EQ(100000, rh);
+  /* 25 C: raw = (25+40)/165*16383 = 6454 (lijevo poravnato, <<2 = 0x64D8); 50 %RH: raw 8192 = 0x2000 */
+  const uint8_t mid[4] = {0x20, 0x00, 0x64, 0xD8};
+  CHECK_EQ(1, sm_hs3001_decode(mid, &t, &rh));
+  CHECK_NEAR(25000, t, 20);
+  CHECK_NEAR(50000, rh, 20);
+  /* nizi bitovi temperature (1:0) ne mijenjaju rezultat */
+  const uint8_t mid2[4] = {0x20, 0x00, 0x64, 0xDB};
+  int32_t t2;
+  uint32_t rh2;
+  CHECK_EQ(1, sm_hs3001_decode(mid2, &t2, &rh2));
+  CHECK_EQ(t, t2);
+  /* status bitovi 15:14 razliciti od nule = nevazeci podatak, izlaz se ne dira */
+  const uint8_t stale[4] = {0x60, 0x00, 0x64, 0xD8};
+  t = 7;
+  rh = 7;
+  CHECK_EQ(0, sm_hs3001_decode(stale, &t, &rh));
+  CHECK_EQ(7, t);
+  CHECK_EQ(7, rh);
+  const uint8_t status_hi[4] = {0xC0, 0x00, 0x64, 0xD8};
+  CHECK_EQ(0, sm_hs3001_decode(status_hi, &t, &rh));
+}
+
 int main(void) {
   test_vsense();
   test_temperature();
   test_format();
   test_format_truncation();
   test_vref();
+  test_hs3001();
   return MT_RESULT();
 }
