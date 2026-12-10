@@ -34,8 +34,12 @@ Status: `u upotrebi` (u `.ioc`), `predlozeno` (jos nije u `.ioc`, treba potvrdit
 | `PE0` | LED (GPIO izlaz) | komfor | u upotrebi | LED PORTE, prekidac "Svjetlo" u HA |
 | `PB8` | I2C1_SCL | komfor | u upotrebi | mikroBUS socketi 1-3 (šema SiBRAIN-a za STM32F407ZG) |
 | `PB9` | I2C1_SDA | komfor | u upotrebi | vidi `PB8` |
-| `PF1` | I2C2_SCL | komfor | u upotrebi | mikroBUS socketi 4-5 (šema SiBRAIN-a za STM32F407ZG), Temp&Hum 17 u socketu 5 (#39) |
+| `PF1` | I2C2_SCL | komfor | u upotrebi | mikroBUS socketi 4-5 (šema SiBRAIN-a za STM32F407ZG) |
 | `PF0` | I2C2_SDA | komfor | u upotrebi | vidi `PF1` |
+| `PD5` | USART2_TX | komfor | u upotrebi | Zigbee modul 1 (E18-MS1PA2-IPX), mikroBUS socket 2, 115200 8N1 (#17) |
+| `PD6` | USART2_RX | komfor | u upotrebi | vidi `PD5` |
+| `PC6` | USART6_TX | komfor | u upotrebi | Zigbee modul 2, mikroBUS socket 4; isti pinovi su i na USB-UART konektoru ploce (#17) |
+| `PC7` | USART6_RX | komfor | u upotrebi | vidi `PC6` |
 
 Sigurnost i energija: dopisati redove ovdje (isti format: pin, funkcija, podsistem, status,
 napomena), prije nego pin dodaju u CubeMX.
@@ -48,7 +52,7 @@ napomena), prije nego pin dodaju u CubeMX.
 | ETH + LwIP | zajednicko | MQTT sloj u `App/core/mqtt_app.c` |
 | SysTick | zajednicko | HAL vremenska baza (`HAL_GetTick`), prioritet 15 |
 
-Slobodno (nije zauzeto u CubeMX projektu): tajmeri, I2C, SPI, USART, DMA. Prije upotrebe
+Slobodno (nije zauzeto u CubeMX projektu): tajmeri, SPI, USART1 i USART3, DMA. Prije upotrebe
 dopisati u tabelu iznad.
 
 ## Napomene o ploci (MikroE Fusion for STM32 v8)

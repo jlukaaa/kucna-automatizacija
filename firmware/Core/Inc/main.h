@@ -57,10 +57,14 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define CCS_WAKE_Pin GPIO_PIN_13
+#define CCS_WAKE_GPIO_Port GPIOC
 #define BTN1_Pin GPIO_PIN_0
 #define BTN1_GPIO_Port GPIOB
 #define BTN2_Pin GPIO_PIN_1
 #define BTN2_GPIO_Port GPIOB
+#define CCS_RST_Pin GPIO_PIN_14
+#define CCS_RST_GPIO_Port GPIOE
 
 /* USER CODE BEGIN Private defines */
 

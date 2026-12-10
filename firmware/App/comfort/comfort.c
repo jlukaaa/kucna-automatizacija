@@ -1,5 +1,6 @@
 /*
- * Modul komfor: LED prekidac, uptime, temperatura cipa (ADC1) i tasteri BTN1/BTN2.
+ * Modul komfor: LED prekidac, uptime, temperatura cipa (ADC1), tasteri BTN1/BTN2, senzori prostorije,
+ * DALI svjetlo i Zigbee UART most.
  * MQTT namespace: komfor/, uniq_id prefiks: komfor_ (vidi docs/mqtt-contract.md).
  */
 #include "comfort.h"
@@ -15,6 +16,7 @@
 #include "main.h"
 #include "mqtt_app.h"
 #include "sensor_math.h"
+#include "zigbee.h"
 
 extern ADC_HandleTypeDef hadc1;
 
@@ -57,12 +59,15 @@ static const mqtt_discovery_t discovery[] = {
     {"homeassistant/sensor/komfor_hum_room/config", CFG_ROOM_HUM},
     {"homeassistant/sensor/komfor_lux_room/config", CFG_ROOM_LUX},
     {"homeassistant/light/komfor_dali/config", CFG_DALI},
+    {"homeassistant/sensor/komfor_zb1_rx/config", CFG_ZB1_RX},
+    {"homeassistant/sensor/komfor_zb2_rx/config", CFG_ZB2_RX},
 };
 
 static const char *const subscriptions[] = {
     "komfor/led/set",
     "komfor/dali/set",
     "komfor/dali/bri/set",
+    ZIGBEE_SUBSCRIPTIONS,
 };
 
 /*
@@ -137,6 +142,7 @@ static void publish_led_state(void) {
 static void comfort_init(void) {
   climate_init();
   dali_init();
+  zigbee_init();
 }
 
 static uint32_t chip_vref_mv;
@@ -194,6 +200,7 @@ static void comfort_process(uint32_t now) {
   buttons_scan(now);
   climate_process(now);
   ambient_process(now);
+  zigbee_process(now);
   if (dali_dirty && dali_set_level(dali_on ? dali_percent_to_level(dali_pct) : 0)) {
     dali_dirty = 0;
     dali_pub = 1;
@@ -202,6 +209,9 @@ static void comfort_process(uint32_t now) {
     return;
   }
   buttons_publish();
+  if (zigbee_publish_pending()) {
+    return;
+  }
   if (dali_pub) {
     if (mqtt_app_publish("komfor/dali/state", dali_on ? "ON" : "OFF", 1)) {
       dali_pub = 0;
@@ -255,7 +265,7 @@ static int comfort_on_message(const char *topic, const uint8_t *data, uint16_t l
     dali_dirty = 1;
     return 1;
   }
-  return 0;
+  return zigbee_on_message(topic, data, len);
 }
 
 const app_module_t comfort_module = {
