@@ -32,8 +32,8 @@ Status: `u upotrebi` (u `.ioc`), `predlozeno` (jos nije u `.ioc`, treba potvrdit
 | `PB0` | BTN1 (GPIO ulaz, pull-up) | komfor | u upotrebi | taster PORTB, pritisnut = 0 |
 | `PB1` | BTN2 (GPIO ulaz, pull-up) | komfor | u upotrebi | taster PORTB, pritisnut = 0 |
 | `PE0` | LED (GPIO izlaz) | komfor | u upotrebi | LED PORTE, prekidac "Svjetlo" u HA |
-| `PB8` | I2C1_SCL | komfor | predlozeno | senzori preko Cat6 kabla (#39); potvrditi skeniranjem, alternativa PB6/PB7 |
-| `PB9` | I2C1_SDA | komfor | predlozeno | vidi `PB8` |
+| `PB8` | I2C1_SCL | komfor | u upotrebi | senzori preko Cat6 kabla (#39); potvrditi skeniranjem, alternativa PB6/PB7 |
+| `PB9` | I2C1_SDA | komfor | u upotrebi | vidi `PB8` |
 
 Sigurnost i energija: dopisati redove ovdje (isti format: pin, funkcija, podsistem, status,
 napomena), prije nego pin dodaju u CubeMX.

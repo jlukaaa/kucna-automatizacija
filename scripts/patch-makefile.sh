@@ -11,6 +11,7 @@ srcs=(
   'App/app.c'
   'App/core/mqtt_app.c'
   'App/comfort/comfort.c'
+  'App/comfort/climate.c'
 )
 incs=(
   '-I../common/lib'

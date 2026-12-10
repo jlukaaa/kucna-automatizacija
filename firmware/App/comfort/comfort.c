@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "climate.h"
 #include "main.h"
 #include "mqtt_app.h"
 #include "sensor_math.h"
@@ -38,6 +39,8 @@ static const mqtt_discovery_t discovery[] = {
     {"homeassistant/sensor/komfor_temp_chip/config", CFG_TEMP},
     {"homeassistant/binary_sensor/komfor_btn1/config", CFG_BTN1},
     {"homeassistant/binary_sensor/komfor_btn2/config", CFG_BTN2},
+    {"homeassistant/sensor/komfor_temp_room/config", CFG_ROOM_TEMP},
+    {"homeassistant/sensor/komfor_hum_room/config", CFG_ROOM_HUM},
 };
 
 static const char *const subscriptions[] = {
@@ -113,10 +116,15 @@ static void publish_led_state(void) {
   mqtt_app_publish("komfor/led/state", HAL_GPIO_ReadPin(GPIOE, GPIO_PIN_0) ? "ON" : "OFF", 1);
 }
 
+static void comfort_init(void) {
+  climate_init();
+}
+
 static void comfort_process(uint32_t now) {
   static uint32_t t_pub;
 
   buttons_scan(now);
+  climate_process(now);
   if (!mqtt_app_ready()) {
     return;
   }
@@ -135,11 +143,19 @@ static void comfort_process(uint32_t now) {
       snprintf(b, sizeof(b), "%lu", (unsigned long)vref_mv);
       mqtt_app_publish("komfor/vref_mv", b, 0);
     }
+    uint32_t rh_milli;
+    if (climate_get(&t_mC, &rh_milli)) {
+      sm_format_milli(b, sizeof(b), t_mC);
+      mqtt_app_publish("komfor/room_temp", b, 0);
+      sm_format_milli(b, sizeof(b), (int32_t)rh_milli);
+      mqtt_app_publish("komfor/room_humidity", b, 0);
+    }
   }
 }
 
 static void comfort_on_ready(void) {
   publish_led_state();
+  mqtt_app_publish("komfor/i2c_scan", climate_scan_result(), 1); /* dijagnostika: adrese nadjene na I2C1 */
   btn_pending = (1u << BTN_COUNT) - 1; /* objavi pocetno stanje oba tastera */
 }
 
@@ -155,7 +171,7 @@ static int comfort_on_message(const char *topic, const uint8_t *data, uint16_t l
 
 const app_module_t comfort_module = {
     .name = "comfort",
-    .init = NULL,
+    .init = comfort_init,
     .process = comfort_process,
     .on_ready = comfort_on_ready,
     .on_message = comfort_on_message,
