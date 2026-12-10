@@ -1,5 +1,5 @@
 /*
- * Klima prostorije: temperatura i vlaznost sa HS3001 (Temp&Hum 17 click, I2C1, adresa 0x44).
+ * Klima prostorije: temperatura i vlaznost sa HS3001 (Temp&Hum 17 click, adresa 0x44, I2C1 ili I2C2).
  * Senzor moze biti odspojen: tada nema vrijednosti i nista se ne objavljuje.
  */
 #ifndef CLIMATE_H
@@ -16,10 +16,10 @@
                      "\"unit_of_meas\":\"%\",\"dev_cla\":\"humidity\",\"avty_t\":\"komfor/status\"," \
                      "\"dev\":{\"ids\":[\"stm32_komfor\"]}}"
 
-/* Jednom pri startu: skenira I2C1 i pamti adrese koje odgovaraju. */
+/* Jednom pri startu: skenira I2C1 i I2C2 i pamti adrese koje odgovaraju. */
 void climate_init(void);
 
-/* Tekst sa adresama nadjenih uredjaja ("44,29,5a"), prazan ako nema nijednog. */
+/* Tekst sa adresama nadjenih uredjaja ("i2c1:29,i2c2:44"), prazan ako nema nijednog. */
 const char *climate_scan_result(void);
 
 /* Svaki prolaz glavne petlje: zahtjev za mjerenje, pa ocitavanje poslije ~50 ms. Bez blokiranja. */
