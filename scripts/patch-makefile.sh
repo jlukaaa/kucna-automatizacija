@@ -14,6 +14,7 @@ srcs=(
   'App/comfort/comfort.c'
   'App/comfort/climate.c'
   'App/comfort/ambient.c'
+  'App/comfort/dali.c'
 )
 incs=(
   '-I../common/lib'

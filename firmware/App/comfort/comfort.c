@@ -10,6 +10,8 @@
 
 #include "ambient.h"
 #include "climate.h"
+#include "dali.h"
+#include "dali_frame.h"
 #include "main.h"
 #include "mqtt_app.h"
 #include "sensor_math.h"
@@ -35,6 +37,16 @@ extern ADC_HandleTypeDef hadc1;
                  "\"avty_t\":\"komfor/status\"," \
                  "\"dev\":{\"ids\":[\"stm32_komfor\"]}}"
 
+#define CFG_DALI "{\"name\":\"DALI\",\"uniq_id\":\"komfor_dali\",\"cmd_t\":\"komfor/dali/set\"," \
+                 "\"stat_t\":\"komfor/dali/state\",\"bri_cmd_t\":\"komfor/dali/bri/set\",\"bri_scl\":100," \
+                 "\"avty_t\":\"komfor/status\",\"dev\":{\"ids\":[\"stm32_komfor\"]}}"
+
+/* DALI svjetlo: stanje i svjetlina (1..100 %) koje trazi Home Assistant. Slanje ide iz process(). */
+static uint8_t dali_on;
+static uint8_t dali_pct = 100;
+static uint8_t dali_dirty;     /* treba poslati okvir */
+static uint8_t dali_pub;       /* treba objaviti stanje (ON/OFF) */
+
 static const mqtt_discovery_t discovery[] = {
     {"homeassistant/switch/stm32_led/config", CFG_SW},
     {"homeassistant/sensor/stm32_uptime/config", CFG_UP},
@@ -44,10 +56,13 @@ static const mqtt_discovery_t discovery[] = {
     {"homeassistant/sensor/komfor_temp_room/config", CFG_ROOM_TEMP},
     {"homeassistant/sensor/komfor_hum_room/config", CFG_ROOM_HUM},
     {"homeassistant/sensor/komfor_lux_room/config", CFG_ROOM_LUX},
+    {"homeassistant/light/komfor_dali/config", CFG_DALI},
 };
 
 static const char *const subscriptions[] = {
     "komfor/led/set",
+    "komfor/dali/set",
+    "komfor/dali/bri/set",
 };
 
 /*
@@ -121,6 +136,7 @@ static void publish_led_state(void) {
 
 static void comfort_init(void) {
   climate_init();
+  dali_init();
 }
 
 static uint32_t chip_vref_mv;
@@ -178,10 +194,20 @@ static void comfort_process(uint32_t now) {
   buttons_scan(now);
   climate_process(now);
   ambient_process(now);
+  if (dali_dirty && dali_set_level(dali_on ? dali_percent_to_level(dali_pct) : 0)) {
+    dali_dirty = 0;
+    dali_pub = 1;
+  }
   if (!mqtt_app_ready()) {
     return;
   }
   buttons_publish();
+  if (dali_pub) {
+    if (mqtt_app_publish("komfor/dali/state", dali_on ? "ON" : "OFF", 1)) {
+      dali_pub = 0;
+    }
+    return;
+  }
 
   if (pub_step == PUB_DONE && now - t_pub >= 5000) {
     t_pub = now;
@@ -206,6 +232,27 @@ static int comfort_on_message(const char *topic, const uint8_t *data, uint16_t l
     int on = (data[0] == 'O' && data[1] == 'N');
     HAL_GPIO_WritePin(GPIOE, GPIO_PIN_0, on ? GPIO_PIN_SET : GPIO_PIN_RESET);
     publish_led_state();
+    return 1;
+  }
+  if (strcmp(topic, "komfor/dali/set") == 0 && len >= 2) {
+    dali_on = (data[0] == 'O' && data[1] == 'N');
+    dali_dirty = 1;
+    return 1;
+  }
+  if (strcmp(topic, "komfor/dali/bri/set") == 0 && len >= 1 && len <= 3) {
+    unsigned v = 0;
+    for (uint16_t i = 0; i < len; i++) {
+      if (data[i] < '0' || data[i] > '9') {
+        return 1; /* nije broj: ignorisi */
+      }
+      v = v * 10 + (unsigned)(data[i] - '0');
+    }
+    if (v > 100) {
+      v = 100;
+    }
+    dali_pct = (uint8_t)v;
+    dali_on = (v > 0);
+    dali_dirty = 1;
     return 1;
   }
   return 0;
