@@ -22,7 +22,7 @@ Ako enp7s0 izgubi adresu:
     pkill openocd
     openocd -f interface/cmsis-dap.cfg -c "transport select swd" -f target/stm32f4x.cfg -c "program firmware/build/komfor.elf verify reset exit"
 
-**Poslije fleša izvuci i vrati USB kabl ploče** (poznat problem: PHY poslije reseta ostane u lošem stanju, vidi issue o PHY resetu). Sačekaj oko 15 s.
+Firmver sam oporavlja PHY poslije reseta (`App/core/phy_recover.c`, PR #50), pa izvlačenje USB kabla obično nije potrebno. Ako ipak nema mreže poslije fleša (zelena LED na RJ45 brzo blinka), izvuci USB kabl ploče i vrati ga poslije oko 15 s.
 
 ## Provjera
 
