@@ -41,5 +41,6 @@ pip install -r tests/requirements.txt && pytest tests/py -v
 make -C firmware -j4            # firmver (arm-none-eabi-gcc)
 ```
 
+Pokretanje cijelog sistema korak po korak: [`docs/run-system.md`](docs/run-system.md).
 Kako radimo (grane, PR-ovi, commit poruke, izdanja): [`CONTRIBUTING.md`](CONTRIBUTING.md).
 MQTT pravila koja moraju postovati sva tri podsistema: [`docs/mqtt-contract.md`](docs/mqtt-contract.md).
