@@ -1,25 +1,24 @@
-# REFERENTNA postavka. Prije pokretanja uporedi sa kontejnerima koji vec rade
-# (docker inspect mosquitto homeassistant) i postavi HA_CONFIG_DIR na postojeci
-# direktorijum HA konfiguracije, da ne izgubis uredjaje i dashboarde.
+# Postavka koja radi na laptopu (~/ha na Debianu): Home Assistant i Mosquitto.
+# Isti raspored direktorijuma kao tamo, pa se fajl moze kopirati u ~/ha bez izmjena
+# (vidi README.md). Podaci (config, mosquitto/data) nisu u repou, vidi .gitignore.
 services:
-  mosquitto:
-    image: eclipse-mosquitto:2.1.2
-    container_name: mosquitto
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:stable
+    volumes:
+      - ./config:/config
+      - /etc/localtime:/etc/localtime:ro
     restart: unless-stopped
+    # Kao na laptopu. Treba samo za USB i Bluetooth uredjaje; bez njih se moze ukloniti.
+    privileged: true
+    network_mode: host
+
+  mosquitto:
+    container_name: mosquitto
+    image: eclipse-mosquitto:2.1.2
     ports:
       - "1883:1883"
     volumes:
-      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
-      - mosquitto_data:/mosquitto/data
-
-  homeassistant:
-    image: ghcr.io/home-assistant/home-assistant:stable
-    container_name: homeassistant
+      - ./mosquitto/config:/mosquitto/config
+      - ./mosquitto/data:/mosquitto/data
     restart: unless-stopped
-    network_mode: host
-    volumes:
-      - ${HA_CONFIG_DIR:-./ha-config}:/config
-      - /etc/localtime:/etc/localtime:ro
-
-volumes:
-  mosquitto_data:
