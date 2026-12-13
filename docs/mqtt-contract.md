@@ -29,13 +29,13 @@ Mreza `192.168.50.0/24`, staticna IP adresa (DHCP je iskljucen u firmveru). Gate
 | Cvor | Adresa | `client_id` | MAC (plan) | Status |
 |---|---|---|---|---|
 | Laptop (broker `:1883`, HA `:8123`) | `192.168.50.1/24` (`enp7s0`) | - | - | radi |
-| STM32 komfor | `192.168.50.2` | `stm32-komfor` | `00:80:E1:00:00:02` | radi (MAC je jos `...:00`) |
+| STM32 komfor | `192.168.50.2` | `stm32-komfor` | `00:80:E1:00:00:02` | radi |
 | STM32 sigurnost | `192.168.50.3` (prijedlog) | `stm32-sigurnost` | `00:80:E1:00:00:03` | prijedlog |
 | STM32 energija | `192.168.50.4` (prijedlog) | `stm32-energija` | `00:80:E1:00:00:04` | prijedlog |
 
 - **Veza:** dok svaki podsistem radi na svojoj ploci, sve tri ploce i laptop idu na isti Ethernet switch (laptop ima jednu karticu za ploce). Poslije integracije ostaje jedna ploca (`192.168.50.2`), pa switch nije potreban i dovoljan je jedan kabl ploca-laptop.
 - **IP adresa ploce** je u CubeMX-u (`LWIP.IP_ADDRESS`, `firmware/komfor.ioc`); adresa brokera je u `App/core/mqtt_app.c` (`APP_BROKER_A..D`).
-- **MAC adresa mora biti jedinstvena.** CubeMX generise isti MAC (`00:80:E1:00:00:00`) za svaku ploču; dvije ploce sa istim MAC-om na istom switchu ne mogu raditi istovremeno. Zadnji bajt postavi prema zadnjem broju IP adrese (tabela gore): u CubeMX-u *ETH -> Parameter Settings -> Ethernet MAC Address* (ili `MACAddr[5]` u `LWIP/Target/ethernetif.c`, koji CubeMX ponovo generise). Komfor ploca jos koristi `...:00`, pa ga treba promijeniti prije nego se druge ploce spoje na isti switch.
+- **MAC adresa mora biti jedinstvena.** CubeMX generise isti MAC (`00:80:E1:00:00:00`) za svaku ploču; dvije ploce sa istim MAC-om na istom switchu ne mogu raditi istovremeno. Zadnji bajt se postavlja u `firmware/LWIP/Target/ethernetif.c`, u bloku `USER CODE BEGIN MACADDRESS` (CubeMX ga ne prepisuje), i jednak je zadnjem bajtu IP adrese (tabela gore). Komfor ploca koristi `...:02`; kolege postavljaju `0x03` (sigurnost) i `0x04` (energija) na isto mjesto.
 - **Port-ovi:** `1883` (MQTT, Mosquitto), `8123` (Home Assistant).
 - **Sigurnost:** broker dopusta anonimni pristup, pa ga ne izlazi izvan laboratorijske mreze (vidi `homeassistant/mosquitto/config/mosquitto.conf`).
 - **Postavka laptopa i komande za provjeru:** `docs/ethernet-setup.md`.
