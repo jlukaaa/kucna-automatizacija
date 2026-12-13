@@ -7,6 +7,7 @@ services:
     image: ghcr.io/home-assistant/home-assistant:stable
     volumes:
       - ./config:/config
+      - ./dashboards:/config/dashboards:ro
       - /etc/localtime:/etc/localtime:ro
     restart: unless-stopped
     # Kao na laptopu. Treba samo za USB i Bluetooth uredjaje; bez njih se moze ukloniti.
@@ -15,7 +16,7 @@ services:
 
   mosquitto:
     container_name: mosquitto
-    image: eclipse-mosquitto:2.1.2
+    image: eclipse-mosquitto
     ports:
       - "1883:1883"
     volumes:

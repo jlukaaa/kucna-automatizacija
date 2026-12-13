@@ -27,7 +27,7 @@ diff -u ~/ha/docker-compose.yml homeassistant/docker-compose.yml
 diff -u ~/ha/mosquitto/config/mosquitto.conf homeassistant/mosquitto/config/mosquitto.conf
 ```
 
-Razlike su: Mosquitto slika ima fiksnu verziju (`2.1.2`, ista koja vec radi) i u brokeru je
+Razlike su: Mosquitto slika je ista kao do sada (`eclipse-mosquitto`, bez fiksne verzije) i u brokeru je
 ukljucena `persistence` (retained poruke, npr. HA discovery, prezive restart brokera). Ako je
 razlika prihvatljiva:
 
@@ -52,6 +52,41 @@ docker exec mosquitto mosquitto_sub -t 'homeassistant/#' -v
 ```
 
 HA koristi mrezu domacina, pa se u MQTT integraciji broker upisuje kao `localhost`, port `1883`.
+
+## Dashboard
+
+Zajednicki dashboard je u `dashboards/kucna-automatizacija.yaml` (pogledi: Pregled, Komfor, Sigurnost,
+Energija) i uključuje se u HA kao YAML dashboard, pa ga mijenjamo preko PR-ova, a ne klikanjem u HA.
+Svaki podsistem dodaje kartice u svoj pogled. Nazivi entiteta (`sensor.stm32_gateway_*`) nastaju od
+imena uređaja iz discovery poruke; stvarne nazive vidiš ovako:
+
+```bash
+python3 -c "import json;[print(e['entity_id'],e['unique_id']) for e in json.load(open('/home/luka/ha/config/.storage/core.entity_registry'))['data']['entities'] if e['platform']=='mqtt']"
+```
+
+Uključivanje na laptopu (jednom):
+
+```bash
+cd ~/kucna-automatizacija
+grep -n '^lovelace' ~/ha/config/configuration.yaml     # ako nešto ispiše, spoji ručno sa blokom ispod
+mkdir -p ~/ha/dashboards
+cp homeassistant/dashboards/*.yaml ~/ha/dashboards/
+cp homeassistant/docker-compose.yml ~/ha/docker-compose.yml      # dodaje mount ./dashboards
+cat >> ~/ha/config/configuration.yaml <<'EOF'
+
+lovelace:
+  dashboards:
+    kucna-automatizacija:
+      mode: yaml
+      title: Kućna automatizacija
+      icon: mdi:home-automation
+      show_in_sidebar: true
+      filename: dashboards/kucna-automatizacija.yaml
+EOF
+cd ~/ha && docker compose up -d
+```
+
+Poslije izmjene dashboard fajla u repou: `cp homeassistant/dashboards/*.yaml ~/ha/dashboards/` i osvježi stranicu u browseru.
 
 ## Cisto pokretanje (novi laptop)
 
