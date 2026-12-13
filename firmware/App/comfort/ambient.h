@@ -9,7 +9,7 @@
 
 #define CFG_ROOM_LUX "{\"name\":\"Osvijetljenost sobe\",\"uniq_id\":\"komfor_lux_room\",\"stat_t\":\"komfor/room_lux\"," \
                      "\"unit_of_meas\":\"lx\",\"dev_cla\":\"illuminance\",\"avty_t\":\"komfor/status\"," \
-                     "\"dev\":{\"ids\":[\"stm32_komfor\"]}}"
+                     "\"dev\":{\"ids\":[\"komfor\"]}}"
 
 /* Svaki prolaz glavne petlje: trazi senzor na obje magistrale, konfigurise ga i povremeno cita. */
 void ambient_process(uint32_t now_ms);

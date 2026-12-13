@@ -10,11 +10,11 @@
 /* Discovery poruke (JSON se provjerava u tests/py, duzina topic+payload mora stati u lwIP bafer). */
 #define CFG_ROOM_TEMP "{\"name\":\"Temperatura sobe\",\"uniq_id\":\"komfor_temp_room\",\"stat_t\":\"komfor/room_temp\"," \
                       "\"unit_of_meas\":\"°C\",\"dev_cla\":\"temperature\",\"avty_t\":\"komfor/status\"," \
-                      "\"dev\":{\"ids\":[\"stm32_komfor\"]}}"
+                      "\"dev\":{\"ids\":[\"komfor\"]}}"
 
 #define CFG_ROOM_HUM "{\"name\":\"Vlaznost sobe\",\"uniq_id\":\"komfor_hum_room\",\"stat_t\":\"komfor/room_humidity\"," \
                      "\"unit_of_meas\":\"%\",\"dev_cla\":\"humidity\",\"avty_t\":\"komfor/status\"," \
-                     "\"dev\":{\"ids\":[\"stm32_komfor\"]}}"
+                     "\"dev\":{\"ids\":[\"komfor\"]}}"
 
 /* Jednom pri startu: skenira I2C1 i I2C2 i pamti adrese koje odgovaraju. */
 void climate_init(void);
