@@ -159,7 +159,9 @@ static void low_level_init(struct netif *netif)
   heth.Init.RxBuffLen = 1536;
 
   /* USER CODE BEGIN MACADDRESS */
-
+  /* Jedinstvena MAC adresa ploce: zadnji bajt = zadnji bajt IP adrese (docs/mqtt-contract.md, IP plan).
+     komfor 0x02, sigurnost 0x03, energija 0x04. */
+  MACAddr[5] = 0x02;
   /* USER CODE END MACADDRESS */
 
   hal_eth_init_status = HAL_ETH_Init(&heth);
