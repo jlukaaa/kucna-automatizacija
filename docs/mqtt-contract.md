@@ -39,7 +39,3 @@ Mreza `192.168.50.0/24`, staticna IP adresa (DHCP je iskljucen u firmveru). Gate
 - **Port-ovi:** `1883` (MQTT, Mosquitto), `8123` (Home Assistant).
 - **Sigurnost:** broker dopusta anonimni pristup, pa ga ne izlazi izvan laboratorijske mreze (vidi `homeassistant/mosquitto/config/mosquitto.conf`).
 - **Postavka laptopa i komande za provjeru:** `docs/ethernet-setup.md`.
-
-## Stari identifikatori
-
-`stm32_led` i `stm32_uptime` (komfor) su nastali prije ovog ugovora. Dozvoljeni su preko `tests/py/legacy_uniq_ids.txt` dok se ne preimenuju u `komfor_*`; preimenovanje pravi nove entitete u HA, pa treba obrisati stari uredjaj i stare retained `config` poruke (`mosquitto_pub -r -n -t homeassistant/switch/stm32_led/config`).

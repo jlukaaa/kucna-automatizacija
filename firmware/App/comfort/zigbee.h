@@ -14,10 +14,10 @@
 
 /* Discovery: poslednji primljeni paket svakog modula (JSON se provjerava u tests/py). */
 #define CFG_ZB1_RX "{\"name\":\"Zigbee 1 prijem\",\"uniq_id\":\"komfor_zb1_rx\",\"stat_t\":\"komfor/zigbee/zb1/rx\"," \
-                   "\"avty_t\":\"komfor/status\",\"dev\":{\"ids\":[\"stm32_komfor\"]}}"
+                   "\"avty_t\":\"komfor/status\",\"dev\":{\"ids\":[\"komfor\"]}}"
 
 #define CFG_ZB2_RX "{\"name\":\"Zigbee 2 prijem\",\"uniq_id\":\"komfor_zb2_rx\",\"stat_t\":\"komfor/zigbee/zb2/rx\"," \
-                   "\"avty_t\":\"komfor/status\",\"dev\":{\"ids\":[\"stm32_komfor\"]}}"
+                   "\"avty_t\":\"komfor/status\",\"dev\":{\"ids\":[\"komfor\"]}}"
 
 /* Pretplate koje ovaj sloj obraduje (vidi zigbee_on_message). */
 #define ZIGBEE_SUBSCRIPTIONS \

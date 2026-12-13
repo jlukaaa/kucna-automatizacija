@@ -20,28 +20,28 @@
 
 extern ADC_HandleTypeDef hadc1;
 
-#define CFG_SW  "{\"name\":\"Svjetlo\",\"uniq_id\":\"stm32_led\",\"cmd_t\":\"komfor/led/set\"," \
+#define CFG_SW  "{\"name\":\"Svjetlo\",\"uniq_id\":\"komfor_led\",\"cmd_t\":\"komfor/led/set\"," \
                 "\"stat_t\":\"komfor/led/state\",\"avty_t\":\"komfor/status\"," \
-                "\"dev\":{\"ids\":[\"stm32_komfor\"],\"name\":\"STM32 gateway\",\"mf\":\"MikroE\"}}"
-#define CFG_UP  "{\"name\":\"Uptime\",\"uniq_id\":\"stm32_uptime\",\"stat_t\":\"komfor/uptime\"," \
+                "\"dev\":{\"ids\":[\"komfor\"],\"name\":\"STM32 gateway\",\"mf\":\"MikroE\"}}"
+#define CFG_UP  "{\"name\":\"Uptime\",\"uniq_id\":\"komfor_uptime\",\"stat_t\":\"komfor/uptime\"," \
                 "\"unit_of_meas\":\"s\",\"avty_t\":\"komfor/status\"," \
-                "\"dev\":{\"ids\":[\"stm32_komfor\"]}}"
+                "\"dev\":{\"ids\":[\"komfor\"]}}"
 
 #define CFG_TEMP "{\"name\":\"Temperatura\",\"uniq_id\":\"komfor_temp_chip\",\"stat_t\":\"komfor/temperature\"," \
                  "\"unit_of_meas\":\"°C\",\"dev_cla\":\"temperature\",\"avty_t\":\"komfor/status\"," \
-                 "\"dev\":{\"ids\":[\"stm32_komfor\"]}}"
+                 "\"dev\":{\"ids\":[\"komfor\"]}}"
 
 #define CFG_BTN1 "{\"name\":\"Taster 1\",\"uniq_id\":\"komfor_btn1\",\"stat_t\":\"komfor/button1\"," \
                  "\"avty_t\":\"komfor/status\"," \
-                 "\"dev\":{\"ids\":[\"stm32_komfor\"]}}"
+                 "\"dev\":{\"ids\":[\"komfor\"]}}"
 
 #define CFG_BTN2 "{\"name\":\"Taster 2\",\"uniq_id\":\"komfor_btn2\",\"stat_t\":\"komfor/button2\"," \
                  "\"avty_t\":\"komfor/status\"," \
-                 "\"dev\":{\"ids\":[\"stm32_komfor\"]}}"
+                 "\"dev\":{\"ids\":[\"komfor\"]}}"
 
 #define CFG_DALI "{\"name\":\"DALI\",\"uniq_id\":\"komfor_dali\",\"cmd_t\":\"komfor/dali/set\"," \
                  "\"stat_t\":\"komfor/dali/state\",\"bri_cmd_t\":\"komfor/dali/bri/set\",\"bri_scl\":100," \
-                 "\"avty_t\":\"komfor/status\",\"dev\":{\"ids\":[\"stm32_komfor\"]}}"
+                 "\"avty_t\":\"komfor/status\",\"dev\":{\"ids\":[\"komfor\"]}}"
 
 /* DALI svjetlo: stanje i svjetlina (1..100 %) koje trazi Home Assistant. Slanje ide iz process(). */
 static uint8_t dali_on;
@@ -50,8 +50,8 @@ static uint8_t dali_dirty;     /* treba poslati okvir */
 static uint8_t dali_pub;       /* treba objaviti stanje (ON/OFF) */
 
 static const mqtt_discovery_t discovery[] = {
-    {"homeassistant/switch/stm32_led/config", CFG_SW},
-    {"homeassistant/sensor/stm32_uptime/config", CFG_UP},
+    {"homeassistant/switch/komfor_led/config", CFG_SW},
+    {"homeassistant/sensor/komfor_uptime/config", CFG_UP},
     {"homeassistant/sensor/komfor_temp_chip/config", CFG_TEMP},
     {"homeassistant/binary_sensor/komfor_btn1/config", CFG_BTN1},
     {"homeassistant/binary_sensor/komfor_btn2/config", CFG_BTN2},
