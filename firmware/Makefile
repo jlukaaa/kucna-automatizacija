@@ -47,6 +47,7 @@ App/comfort/climate.c \
 App/comfort/ambient.c \
 App/comfort/dali.c \
 App/comfort/zigbee.c \
+App/energy/energy.c \
 Core/Src/main.c \
 Core/Src/stm32f4xx_it.c \
 Core/Src/stm32f4xx_hal_msp.c \
@@ -221,6 +222,7 @@ C_INCLUDES =  \
 -IApp \
 -IApp/core \
 -IApp/comfort \
+-IApp/energy \
 -ILWIP/App \
 -ILWIP/Target \
 -ICore/Inc \

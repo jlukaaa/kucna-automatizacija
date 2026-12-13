@@ -1,12 +1,14 @@
 #include "app.h"
 
 #include "comfort.h"
+#include "energy.h"
 #include "main.h"
 #include "mqtt_app.h"
 
 /* Svaki podsistem je jedan modul; ovdje se dodaju novi (sigurnost, energija). */
 static const app_module_t *const modules[] = {
     &comfort_module,
+    &energy_module,
 };
 #define MODULE_COUNT (sizeof(modules) / sizeof(modules[0]))
 
