@@ -1,0 +1,103 @@
+# Zajednicki dashboard (#23). Uključen u HA kao YAML dashboard (vidi README.md).
+# Nazivi entiteta (sensor.stm32_gateway_*) nastaju od imena uredjaja "STM32 gateway"
+# iz discovery poruke komfora; ako se ime uredjaja promijeni, ovdje treba promijeniti nazive.
+# Sigurnost i energija dodaju svoje kartice u svoje poglede, a u "Pregled" ono sto zele
+# da se vidi na jednom mjestu.
+title: Kućna automatizacija
+views:
+  - title: Pregled
+    path: pregled
+    icon: mdi:home
+    cards:
+      - type: tile
+        entity: light.stm32_gateway_dali
+        name: Rasvjeta (DALI)
+        features:
+          - type: light-brightness
+      - type: tile
+        entity: switch.stm32_gateway_svjetlo
+        name: Svjetlo (LED na ploči)
+      - type: gauge
+        entity: sensor.stm32_gateway_temperatura_sobe
+        name: Temperatura sobe
+        min: 10
+        max: 35
+        needle: true
+        segments:
+          - { from: 10, color: "#3b82f6" }
+          - { from: 19, color: "#22c55e" }
+          - { from: 26, color: "#f59e0b" }
+          - { from: 30, color: "#ef4444" }
+      - type: gauge
+        entity: sensor.stm32_gateway_vlaznost_sobe
+        name: Vlažnost sobe
+        min: 0
+        max: 100
+      - type: tile
+        entity: sensor.stm32_gateway_osvijetljenost_sobe
+        name: Osvijetljenost sobe
+      - type: markdown
+        title: Sigurnost i energija
+        content: >-
+          Kartice za sigurnost (#19) i energiju (#20) dodaju kolege u poglede
+          **Sigurnost** i **Energija** kad im se pojave entiteti u HA.
+
+  - title: Komfor
+    path: komfor
+    icon: mdi:sofa
+    cards:
+      - type: entities
+        title: Rasvjeta
+        show_header_toggle: false
+        entities:
+          - entity: light.stm32_gateway_dali
+            name: DALI
+          - entity: switch.stm32_gateway_svjetlo
+            name: LED na ploči
+      - type: entities
+        title: Soba
+        entities:
+          - entity: sensor.stm32_gateway_temperatura_sobe
+          - entity: sensor.stm32_gateway_vlaznost_sobe
+          - entity: sensor.stm32_gateway_osvijetljenost_sobe
+      - type: history-graph
+        title: Soba, zadnjih 6 sati
+        hours_to_show: 6
+        entities:
+          - sensor.stm32_gateway_temperatura_sobe
+          - sensor.stm32_gateway_vlaznost_sobe
+          - sensor.stm32_gateway_osvijetljenost_sobe
+      - type: entities
+        title: Tasteri na ploči
+        entities:
+          - binary_sensor.stm32_gateway_taster_1
+          - binary_sensor.stm32_gateway_taster_2
+      - type: entities
+        title: Zigbee (zadnji primljeni paket)
+        entities:
+          - entity: sensor.stm32_gateway_zigbee_1_prijem
+            name: Modul 1 (heks | tekst)
+          - entity: sensor.stm32_gateway_zigbee_2_prijem
+            name: Modul 2 (heks | tekst)
+      - type: entities
+        title: Ploča
+        entities:
+          - entity: sensor.stm32_gateway_uptime
+          - entity: sensor.stm32_gateway_temperatura
+            name: Temperatura čipa
+
+  - title: Sigurnost
+    path: sigurnost
+    icon: mdi:shield-home
+    cards:
+      - type: markdown
+        content: >-
+          U izradi (#19). Entiteti sa `sigurnost_*` identifikatorima se dodaju ovdje.
+
+  - title: Energija
+    path: energija
+    icon: mdi:lightning-bolt
+    cards:
+      - type: markdown
+        content: >-
+          U izradi (#20). Entiteti sa `energija_*` identifikatorima se dodaju ovdje.
