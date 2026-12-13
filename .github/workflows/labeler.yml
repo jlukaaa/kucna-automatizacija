@@ -1,7 +1,9 @@
 name: Labeler
+# pull_request (ne pull_request_target): GitHub po defaultu ogranicava pull_request_target na javnim
+# repoima. Svi PR-ovi dolaze iz grana u ovom repou (nema forkova), pa pull_request ima pravo pisanja labela.
 
 on:
-  pull_request_target:
+  pull_request:
 
 permissions:
   contents: read
