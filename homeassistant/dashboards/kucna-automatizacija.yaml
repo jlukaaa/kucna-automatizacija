@@ -58,20 +58,28 @@ views:
         title: Soba
         entities:
           - entity: sensor.stm32_gateway_temperatura_sobe
+            name: Temperatura
           - entity: sensor.stm32_gateway_vlaznost_sobe
+            name: Vlažnost
           - entity: sensor.stm32_gateway_osvijetljenost_sobe
+            name: Osvijetljenost
       - type: history-graph
         title: Soba, zadnjih 6 sati
         hours_to_show: 6
         entities:
-          - sensor.stm32_gateway_temperatura_sobe
-          - sensor.stm32_gateway_vlaznost_sobe
-          - sensor.stm32_gateway_osvijetljenost_sobe
+          - entity: sensor.stm32_gateway_temperatura_sobe
+            name: Temperatura
+          - entity: sensor.stm32_gateway_vlaznost_sobe
+            name: Vlažnost
+          - entity: sensor.stm32_gateway_osvijetljenost_sobe
+            name: Osvijetljenost
       - type: entities
         title: Tasteri na ploči
         entities:
-          - binary_sensor.stm32_gateway_taster_1
-          - binary_sensor.stm32_gateway_taster_2
+          - entity: binary_sensor.stm32_gateway_taster_1
+            name: Taster 1
+          - entity: binary_sensor.stm32_gateway_taster_2
+            name: Taster 2
       - type: entities
         title: Zigbee (zadnji primljeni paket)
         entities:
@@ -83,6 +91,7 @@ views:
         title: Ploča
         entities:
           - entity: sensor.stm32_gateway_uptime
+            name: Uptime
           - entity: sensor.stm32_gateway_temperatura
             name: Temperatura čipa
 

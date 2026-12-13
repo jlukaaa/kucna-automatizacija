@@ -27,7 +27,7 @@ diff -u ~/ha/docker-compose.yml homeassistant/docker-compose.yml
 diff -u ~/ha/mosquitto/config/mosquitto.conf homeassistant/mosquitto/config/mosquitto.conf
 ```
 
-Razlike su: Mosquitto slika ima fiksnu verziju (`2.1.2`, ista koja vec radi) i u brokeru je
+Razlike su: Mosquitto slika je ista kao do sada (`eclipse-mosquitto`, bez fiksne verzije) i u brokeru je
 ukljucena `persistence` (retained poruke, npr. HA discovery, prezive restart brokera). Ako je
 razlika prihvatljiva:
 
