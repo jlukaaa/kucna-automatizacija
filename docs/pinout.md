@@ -40,6 +40,10 @@ Status: `u upotrebi` (u `.ioc`), `predlozeno` (jos nije u `.ioc`, treba potvrdit
 | `PD6` | USART2_RX | komfor | u upotrebi | vidi `PD5` |
 | `PC6` | USART6_TX | komfor | u upotrebi | Zigbee modul 2, mikroBUS socket 4; isti pinovi su i na USB-UART konektoru ploce (#17) |
 | `PC7` | USART6_RX | komfor | u upotrebi | vidi `PC6` |
+| `PE15` | RELAY1 (GPIO izlaz) | energija | u upotrebi | Relay 3 click, relej 1 (grijač), mikroBUS socket 5 RST (#56) |
+| `PD7` | RELAY2 (GPIO izlaz) | energija | u upotrebi | Relay 3 click, relej 2, mikroBUS socket 5 CS (#56) |
+| `PD2` | PIR_OUT (GPIO ulaz) | energija | u upotrebi | Motion click izlaz, mikroBUS socket 3 INT (#57) |
+| `PB4` | PIR_EN (GPIO izlaz) | energija | u upotrebi | Motion click EN, mikroBUS socket 3 CS; slobodan jer se programira preko SWD (#57) |
 
 Sigurnost i energija: dopisati redove ovdje (isti format: pin, funkcija, podsistem, status,
 napomena), prije nego pin dodaju u CubeMX.
