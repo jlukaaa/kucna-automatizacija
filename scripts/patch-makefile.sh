@@ -18,12 +18,14 @@ srcs=(
   'App/comfort/ambient.c'
   'App/comfort/dali.c'
   'App/comfort/zigbee.c'
+  'App/energy/energy.c'
 )
 incs=(
   '-I../common/lib'
   '-IApp'
   '-IApp/core'
   '-IApp/comfort'
+  '-IApp/energy'
 )
 
 src_block=''
@@ -37,10 +39,12 @@ for i in "${incs[@]}"; do drop+=(-e "$i \\"); done
 
 tmp="$(mktemp)"
 sed -i 's/\r$//' "$mf"
-awk -v src="$src_block" -v inc="$inc_block" '
+# Blokovi idu kroz okruzenje (ENVIRON), ne kroz awk -v: gawk (Git Bash na Windowsu) u -v
+# vrijednosti tumaci "\<novi red>" kao nastavak reda i spoji sve fajlove u jedan red.
+PATCH_SRC="$src_block" PATCH_INC="$inc_block" awk '
   { print }
-  /^C_SOURCES = *\\$/  && !seen_src { printf "%s", src; seen_src = 1 }
-  /^C_INCLUDES = *\\$/ && !seen_inc { printf "%s", inc; seen_inc = 1 }
+  /^C_SOURCES = *\\$/  && !seen_src { printf "%s", ENVIRON["PATCH_SRC"]; seen_src = 1 }
+  /^C_INCLUDES = *\\$/ && !seen_inc { printf "%s", ENVIRON["PATCH_INC"]; seen_inc = 1 }
 ' <(grep -vxF "${drop[@]}" "$mf") > "$tmp"
 cat "$tmp" > "$mf"
 rm -f "$tmp"
