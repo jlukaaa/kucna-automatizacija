@@ -61,6 +61,14 @@ void Error_Handler(void);
 #define BTN1_GPIO_Port GPIOB
 #define BTN2_Pin GPIO_PIN_1
 #define BTN2_GPIO_Port GPIOB
+#define RELAY1_Pin GPIO_PIN_15
+#define RELAY1_GPIO_Port GPIOE
+#define PIR_OUT_Pin GPIO_PIN_2
+#define PIR_OUT_GPIO_Port GPIOD
+#define RELAY2_Pin GPIO_PIN_7
+#define RELAY2_GPIO_Port GPIOD
+#define PIR_EN_Pin GPIO_PIN_4
+#define PIR_EN_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 
