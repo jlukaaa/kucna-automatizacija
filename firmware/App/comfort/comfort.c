@@ -1,6 +1,6 @@
 /*
  * Modul komfor: LED prekidac, uptime, temperatura cipa (ADC1), tasteri BTN1/BTN2, senzori prostorije,
- * DALI svjetlo i Zigbee UART most.
+ * DALI svjetlo, ventilator (PWM) i Zigbee UART most.
  * MQTT namespace: komfor/, uniq_id prefiks: komfor_ (vidi docs/mqtt-contract.md).
  */
 #include "comfort.h"
@@ -13,8 +13,10 @@
 #include "climate.h"
 #include "dali.h"
 #include "dali_frame.h"
+#include "fan.h"
 #include "main.h"
 #include "mqtt_app.h"
+#include "pwm_util.h"
 #include "sensor_math.h"
 #include "zigbee.h"
 
@@ -43,6 +45,16 @@ extern ADC_HandleTypeDef hadc1;
                  "\"stat_t\":\"komfor/dali/state\",\"bri_cmd_t\":\"komfor/dali/bri/set\",\"bri_scl\":100," \
                  "\"avty_t\":\"komfor/status\",\"dev\":{\"ids\":[\"komfor\"]}}"
 
+#define CFG_FAN "{\"name\":\"Ventilator\",\"uniq_id\":\"komfor_fan\",\"cmd_t\":\"komfor/fan/set\"," \
+                "\"stat_t\":\"komfor/fan\",\"pct_cmd_t\":\"komfor/fan/pct/set\",\"pct_stat_t\":\"komfor/fan/pct\"," \
+                "\"avty_t\":\"komfor/status\",\"dev\":{\"ids\":[\"komfor\"]}}"
+
+/* Ventilator: stanje i brzina (1..100 %) koje trazi Home Assistant. PWM se postavlja iz process(). */
+static uint8_t fan_on;
+static uint8_t fan_pct = 100;
+static uint8_t fan_dirty;      /* treba postaviti PWM */
+static uint8_t fan_pub;        /* bit0: objavi stanje (ON/OFF), bit1: objavi brzinu */
+
 /* DALI svjetlo: stanje i svjetlina (1..100 %) koje trazi Home Assistant. Slanje ide iz process(). */
 static uint8_t dali_on;
 static uint8_t dali_pct = 100;
@@ -59,6 +71,7 @@ static const mqtt_discovery_t discovery[] = {
     {"homeassistant/sensor/komfor_hum_room/config", CFG_ROOM_HUM},
     {"homeassistant/sensor/komfor_lux_room/config", CFG_ROOM_LUX},
     {"homeassistant/light/komfor_dali/config", CFG_DALI},
+    {"homeassistant/fan/komfor_fan/config", CFG_FAN},
     {"homeassistant/sensor/komfor_zb1_rx/config", CFG_ZB1_RX},
     {"homeassistant/sensor/komfor_zb2_rx/config", CFG_ZB2_RX},
 };
@@ -67,6 +80,8 @@ static const char *const subscriptions[] = {
     "komfor/led/set",
     "komfor/dali/set",
     "komfor/dali/bri/set",
+    "komfor/fan/set",
+    "komfor/fan/pct/set",
     ZIGBEE_SUBSCRIPTIONS,
 };
 
@@ -142,6 +157,7 @@ static void publish_led_state(void) {
 static void comfort_init(void) {
   climate_init();
   dali_init();
+  fan_init();
   zigbee_init();
 }
 
@@ -205,6 +221,11 @@ static void comfort_process(uint32_t now) {
     dali_dirty = 0;
     dali_pub = 1;
   }
+  if (fan_dirty) {
+    fan_set_percent(fan_on ? fan_pct : 0);
+    fan_dirty = 0;
+    fan_pub = 3;
+  }
   if (!mqtt_app_ready()) {
     return;
   }
@@ -217,6 +238,21 @@ static void comfort_process(uint32_t now) {
       dali_pub = 0;
     }
     return;
+  }
+
+  if (fan_pub) {
+    char b[8];
+    if (fan_pub & 1) {
+      if (mqtt_app_publish("komfor/fan", fan_on ? "ON" : "OFF", 1)) {
+        fan_pub &= (uint8_t)~1u;
+      }
+    } else {
+      snprintf(b, sizeof(b), "%u", (unsigned)(fan_on ? fan_pct : 0));
+      if (mqtt_app_publish("komfor/fan/pct", b, 1)) {
+        fan_pub &= (uint8_t)~2u;
+      }
+    }
+    return; /* jedna objava po prolazu */
   }
 
   if (pub_step == PUB_DONE && now - t_pub >= 5000) {
@@ -235,6 +271,7 @@ static void comfort_on_ready(void) {
   const char *scan = climate_scan_result();
   mqtt_app_publish("komfor/i2c_scan", scan[0] ? scan : "none", 1); /* dijagnostika: adrese nadjene na I2C1 */
   btn_pending = (1u << BTN_COUNT) - 1; /* objavi pocetno stanje oba tastera */
+  fan_pub = 3;                         /* i stanje ventilatora */
 }
 
 static int comfort_on_message(const char *topic, const uint8_t *data, uint16_t len) {
@@ -263,6 +300,22 @@ static int comfort_on_message(const char *topic, const uint8_t *data, uint16_t l
     dali_pct = (uint8_t)v;
     dali_on = (v > 0);
     dali_dirty = 1;
+    return 1;
+  }
+  if (strcmp(topic, "komfor/fan/set") == 0 && len >= 2) {
+    fan_on = (data[0] == 'O' && data[1] == 'N');
+    fan_dirty = 1;
+    return 1;
+  }
+  if (strcmp(topic, "komfor/fan/pct/set") == 0) {
+    uint8_t v;
+    if (parse_percent(data, len, &v)) {
+      fan_on = (v > 0);
+      if (v > 0) {
+        fan_pct = v;
+      }
+      fan_dirty = 1;
+    }
     return 1;
   }
   return zigbee_on_message(topic, data, len);

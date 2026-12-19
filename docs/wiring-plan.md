@@ -18,7 +18,7 @@ pretplati na topic vlasnika.
 | Vlažnost sobe | komfor | `komfor/room_humidity` | |
 | Osvijetljenost | komfor | `komfor/room_lux` | |
 | Rasvjeta (DALI) | komfor | `komfor/dali/set`, `komfor/dali/state` | sigurnost (alarm pali svjetla), preko HA |
-| Ventilator | komfor | `komfor/fan/set` (planirano) | HA automatizacija po temperaturi |
+| Ventilator | komfor | `komfor/fan/set`, `komfor/fan/pct/set` | HA automatizacija po temperaturi |
 | Prisustvo (PIR) | **dogovoriti** (energija ili sigurnost) | | komfor (svjetlo po prisustvu) |
 | Grijač, struja | energija | `energija/...` | |
 | Alarm | sigurnost | `sigurnost/...` | komfor (rasvjeta) |
@@ -36,7 +36,7 @@ Senzori ne moraju biti u mikroBUS socketu. Idu žicama ka maketi, a na ploči na
 | DALI sabirnica | DALI 2 click (socket 1) | lampa / driver | 2: DA+, DA- | zaseban kabl | u socketu (PE11 TX, PD3 RX); napajanje sabirnice posebno (#16) |
 | RS-485 (A, B, GND) | RS-485 click | čvor u maketi | 3 | **Cat6 #2**, A/B jedna parica | pinovi UART-a click socketa (zavisi od socketa) |
 | Zigbee | moduli u socketima 2 i 4 | bežično | 0 | antene IPEX van kućišta | USART2 (PD5/PD6), USART6 (PC6/PC7) |
-| Ventilator (ako je bežičan) | Zigbee čvor | ventilator | 0 na strani ploče | čvor ima svoje napajanje | nema |
+| Ventilator (PWM) | ploča | PC ventilator 12 V | 3: PWM (PD12), 12 V, GND (tahometar opcionalno) | kratke žice; **12 V zasebno napajanje, GND zajednički s pločom** | PD12 (TIM4 CH1) |
 
 Pravila za kablove:
 
