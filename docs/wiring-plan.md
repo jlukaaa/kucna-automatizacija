@@ -32,7 +32,7 @@ Senzori ne moraju biti u mikroBUS socketu. Idu žicama ka maketi, a na ploči na
 
 | Signal | Od | Do | Žice | Kabl | Pin na ploči |
 |---|---|---|---|---|---|
-| I2C1: HS3001 (0x44), VEML6035 (0x29) | ploča | senzori u maketi | 6: SDA, SCL, 3V3, GND×3 | **Cat6 #1**, SDA i SCL svaki upareni s GND | PB9 SDA, PB8 SCL, 3V3, GND (provjeriti header) |
+| I2C1: HS3001 (0x44), VEML6035 (0x29) | ploča | senzori u maketi | 6: SDA, SCL, 3V3, GND×3 | **Cat6 #1**, SDA i SCL svaki upareni s GND | I2C1: PB9 SDA, PB8 SCL (natpisi na MCU kartici SiBRAIN), 3V3 i GND s kartice ili s bilo kojeg 3V3/GND pina ploče |
 | DALI sabirnica | DALI 2 click (socket 1) | lampa / driver | 2: DA+, DA- | zaseban kabl | u socketu (PE11 TX, PD3 RX); napajanje sabirnice posebno (#16) |
 | RS-485 (A, B, GND) | RS-485 click | čvor u maketi | 3 | **Cat6 #2**, A/B jedna parica | pinovi UART-a click socketa (zavisi od socketa) |
 | Zigbee | moduli u socketima 2 i 4 | bežično | 0 | antene IPEX van kućišta | USART2 (PD5/PD6), USART6 (PC6/PC7) |
@@ -52,7 +52,7 @@ Pravila za kablove:
 | Resurs | Stanje | Rizik |
 |---|---|---|
 | mikroBUS socketi | 5: DALI (1), Zigbee (2, 4), Motion (3), Relay 3 (5) | **svi zauzeti**; RS-485 i sigurnost traže još, pa ostalo žicama preko headera |
-| I2C adrese | 0x44 (HS3001), 0x29 (VEML6035) | isti HS3001 u #58: jedan senzor ili druga sabirnica (I2C2) |
+| I2C adrese | 0x44 (HS3001), 0x29 (VEML6035) | isti HS3001 u #58: jedan senzor, ili energija na I2C2 (PF0 SDA, PF1 SCL), gdje nema sudara s komforom na I2C1 |
 | USART | USART2, USART6 zauzeti; USART1 i USART3 slobodni | RS-485 ide na jedan od slobodnih |
 | Zigbee mreža | komfor i energija (#60) imaju svoje module | različit PAN ID i kanal da se ne miješaju |
 | IP, MAC, `client_id` | plan u `mqtt-contract.md` | već dodijeljeno (.2, .3, .4) |
