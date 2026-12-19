@@ -1,6 +1,6 @@
 # Podsistem: sigurnost
 
-Vlasnik: kolega zaduzen za sigurnost.
+Vlasnik: Matija Mirković (@mirkovicmatija).
 
 Kod ide u **zajednicki firmver** kao modul `firmware/App/security/` (vidi [`docs/architecture.md`](../docs/architecture.md), dio "Novi modul"). Ova mapa je za dokumentaciju podsistema (sheme, popis hardvera, napomene).
 
