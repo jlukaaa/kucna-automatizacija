@@ -1,7 +1,7 @@
 CC ?= gcc
 CFLAGS := -std=c11 -Wall -Wextra -Werror -O0 -g -fsanitize=address,undefined -I../../common/lib -I.
 BUILD := build
-TESTS := test_sensor_math test_dali_frame test_hex_util test_pwm_util
+TESTS := test_sensor_math test_dali_frame test_hex_util test_pwm_util test_zb_frame
 
 .PHONY: test clean
 
@@ -19,6 +19,9 @@ $(BUILD)/test_hex_util: test_hex_util.c ../../common/lib/hex_util.c ../../common
 
 $(BUILD)/test_pwm_util: test_pwm_util.c ../../common/lib/pwm_util.c ../../common/lib/pwm_util.h minitest.h | $(BUILD)
 	$(CC) $(CFLAGS) test_pwm_util.c ../../common/lib/pwm_util.c -o $@
+
+$(BUILD)/test_zb_frame: test_zb_frame.c ../../common/lib/zb_frame.c ../../common/lib/zb_frame.h minitest.h | $(BUILD)
+	$(CC) $(CFLAGS) test_zb_frame.c ../../common/lib/zb_frame.c -o $@
 
 $(BUILD):
 	mkdir -p $@
