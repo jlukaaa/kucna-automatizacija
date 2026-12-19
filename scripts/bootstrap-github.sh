@@ -5,7 +5,7 @@
 # Preduslovi: git i gh (https://cli.github.com), `gh auth login` gotov.
 # Pokretanje iz korijena projekta:
 #   DRY_RUN=1 scripts/bootstrap-github.sh      # samo ispise sta bi uradio
-#   SECURITY_USER=kolega ENERGY_USER=kolegica scripts/bootstrap-github.sh
+#   SECURITY_USER=mirkovicmatija ENERGY_USER=andjelaketa scripts/bootstrap-github.sh
 #
 # Promjenljive (sve opcione):
 #   REPO_NAME      ime repoa                  (kucna-automatizacija)

@@ -2,13 +2,15 @@
 
 [![CI](https://github.com/jlukaaa/kucna-automatizacija/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/jlukaaa/kucna-automatizacija/actions/workflows/ci.yml)
 
-Zajednički projekat iz predmeta *Kućna automatizacija* (ETF, Univerzitet u Banjoj Luci). Tri podsistema su moduli jednog firmvera na jednoj STM32 ploči, a ploča razgovara s MQTT brokerom i Home Assistantom na laptopu.
+Zajednički projekat iz predmeta *Kućna automatizacija* (ETF, Univerzitet u Banjoj Luci). Tri podsistema su moduli jednog firmvera, a ploča razgovara s MQTT brokerom i Home Assistantom na laptopu.
+
+> **Stanje:** dok se razvija, svaki podsistem radi na svojoj ploči (svaka s vlastitim `client_id`, MAC-om i IP adresom, vidi [`docs/mqtt-contract.md`](docs/mqtt-contract.md)). Spajanje u jedan firmver na jednoj ploči je cilj za kraj projekta (#37).
 
 | Podsistem | Dokumentacija | Modul u firmveru | MQTT namespace | Vlasnik |
 |---|---|---|---|---|
-| Komfor | [`comfort/`](comfort/) | `firmware/App/comfort/` | `komfor/` | Luka Jovetić |
-| Sigurnost | [`security/`](security/) | `firmware/App/security/` | `sigurnost/` | kolega |
-| Energetska efikasnost | [`energy/`](energy/) | `firmware/App/energy/` | `energija/` | kolegica |
+| Komfor | [`comfort/`](comfort/) | `firmware/App/comfort/` | `komfor/` | Luka Jovetić ([@jlukaaa](https://github.com/jlukaaa)) |
+| Sigurnost | [`security/`](security/) | `firmware/App/security/` | `sigurnost/` | Matija Mirković ([@mirkovicmatija](https://github.com/mirkovicmatija)) |
+| Energetska efikasnost | [`energy/`](energy/) | `firmware/App/energy/` | `energija/` | Anđela Laketa ([@andjelaketa](https://github.com/andjelaketa)) |
 
 ```mermaid
 flowchart LR

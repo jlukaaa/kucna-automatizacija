@@ -20,10 +20,11 @@ Moduli su click-ovi u mikroBUS socketima kartice (pinovi po socketu su u šemi S
 | 1 | DALI 2 click | TX na PE11 (RST), RX na PD3 (INT) | predajnik radi; potrebni napajanje DALI sabirnice i lampa (#16) |
 | 2 | Zigbee modul 1 (Ebyte E18-MS1PA2-IPX, adapter) | USART2: PD6 RX, PD5 TX | UART veza radi, bežični dio nije podešen (#17) |
 | 4 | Zigbee modul 2 (isti tip) | USART6: PC7 RX, PC6 TX | kao gore |
-| 3, 5 (planirano) | Temp&Hum 17 (HS3001), Ambient 11 (VEML6035) | I2C (adrese `0x44` i `0x29`) | radili u prethodnom rasporedu; provjeri `komfor/i2c_scan` |
+| 3, 5 | zauzima energija: Motion click (socket 3), Relay 3 click (socket 5), vidi #55 | PD2/PB4 (socket 3), PE15/PD7 (socket 5) | pinovi u `.ioc` (#68) |
+| van soketa | Temp&Hum 17 (HS3001), Ambient 11 (VEML6035) | I2C1 žicama: PB8 SCL, PB9 SDA, 3V3, GND (adrese `0x44` i `0x29`) | planirano; provjeri `komfor/i2c_scan` poslije spajanja |
 
 I2C ima dvije magistrale: I2C1 (PB8 SCL, PB9 SDA, socketi 1-3) i I2C2 (PF1 SCL, PF0 SDA, socketi 4-5).
-Firmver skenira obje, pa senzor može biti u bilo kom socketu. Brojevi socketa na štampanoj ploči se
+Firmver skenira obje, pa senzor može biti na bilo kojoj od njih (sada su senzori komfora žicama na I2C1, jer su socketi 3 i 5 zauzeti energijom). Brojevi socketa na štampanoj ploči se
 nisu uvijek poklapali sa šemom; kad se promijeni raspored, provjeri `komfor/i2c_scan`.
 
 ## Softver (`firmware/App/comfort/`)

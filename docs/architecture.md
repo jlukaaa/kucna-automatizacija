@@ -1,7 +1,9 @@
 # Arhitektura
 
-Integracija sva tri podsistema radi se na **jednoj ploci** (jedan firmver), a svaki
-podsistem je poseban modul u `App/`.
+Cilj je da sva tri podsistema rade na **jednoj ploci** (jedan firmver), a svaki
+podsistem je poseban modul u `App/`. Dok se razvija, svaki podsistem radi na svojoj
+ploci (vlastiti `client_id`, MAC i IP, vidi `mqtt-contract.md`); spajanje u jedan firmver
+je zadnji korak (#37).
 
 ```mermaid
 flowchart LR
@@ -34,8 +36,8 @@ Core/            CubeMX (main.c ima samo pozive app_init() i app_process())
 App/app.c        lista modula, poziva init() i process()
 App/core/        zajednicki MQTT sloj: mqtt_app.c/h, interfejs modula app_module.h
 App/comfort/     modul komfor (LED, uptime, temperatura, tasteri)
-App/security/    modul sigurnost (vlasnik: kolega)
-App/energy/      modul energetska efikasnost (vlasnica: kolegica)
+App/security/    modul sigurnost (vlasnik: Matija Mirković)
+App/energy/      modul energetska efikasnost (vlasnica: Anđela Laketa)
 ../common/lib    logika bez HAL-a (unit testovi na PC-u)
 ```
 

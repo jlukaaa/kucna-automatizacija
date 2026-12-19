@@ -1,6 +1,6 @@
 # Podsistem: energetska efikasnost
 
-Vlasnik: kolegica zaduzena za energetsku efikasnost.
+Vlasnica: Anđela Laketa (@andjelaketa).
 
 Kod ide u **zajednicki firmver** kao modul `firmware/App/energy/` (vidi [`docs/architecture.md`](../docs/architecture.md), dio "Novi modul"). Ova mapa je za dokumentaciju podsistema (sheme, popis hardvera, napomene).
 
