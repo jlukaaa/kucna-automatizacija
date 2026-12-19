@@ -36,7 +36,7 @@ Senzori ne moraju biti u mikroBUS socketu. Idu žicama ka maketi, a na ploči na
 | DALI sabirnica | DALI 2 click (socket 1) | lampa / driver | 2: DA+, DA- | zaseban kabl | u socketu (PE11 TX, PD3 RX); napajanje sabirnice posebno (#16) |
 | RS-485 (A, B, GND) | RS-485 click | čvor u maketi | 3 | **Cat6 #2**, A/B jedna parica | pinovi UART-a click socketa (zavisi od socketa) |
 | Zigbee | moduli u socketima 2 i 4 | bežično | 0 | antene IPEX van kućišta | USART2 (PD5/PD6), USART6 (PC6/PC7) |
-| Ventilator (PWM) | ploča | PC ventilator 12 V | 3: PWM (PD12), 12 V, GND (tahometar opcionalno) | kratke žice; **12 V zasebno napajanje, GND zajednički s pločom** | PD12 (TIM4 CH1) |
+| Ventilator (PWM) | ploča | PC ventilator 12 V, 4 žice (crvena +, crna GND, plava PWM, žuta tahometar) | 2 u Cat6: PWM (plava ventilatora) i GND, iz iste parice | **Cat6 #1**, preostala parica; 12 V adapter spojen na ventilator, ne kroz Cat6; GND adaptera, crna žica ventilatora i GND iz Cat6 na jednoj tački | PD12 (TIM4 CH1), GND ploče |
 
 Pravila za kablove:
 
@@ -45,7 +45,8 @@ Pravila za kablove:
 - **Mrežni napon (230 V) nikad ne ide u Cat6** ni uz niskonaponske kablove; releji i lampe imaju
   odvojene, označene vodove.
 - **Ne koristiti RJ45 priključak za senzore**, da se ne utakne u switch.
-- Jedan Cat6 ima 8 žila; slobodne ostaviti kao rezervu (npr. INT linija senzora).
+- Jedan Cat6 ima 8 žila: I2C zauzima šest, a preostala parica nosi PWM ventilatora i GND. Ako se na senzorima pojave greške (`i2c_scan none`, skokovi očitanja), PWM voditi odvojenim kablom.
+- **12 V napajanje ventilatora ne ide kroz Cat6**; adapter se spaja direktno na ventilator, a masa je zajednička s pločom preko GND žice iz Cat6. Tahometar (žuta) se ne koristi.
 
 ## Resursi ploče (za spajanje u jednu ploču)
 

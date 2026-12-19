@@ -21,7 +21,7 @@ Moduli su click-ovi u mikroBUS socketima kartice (pinovi po socketu su u šemi S
 | 2 | Zigbee modul 1 (Ebyte E18-MS1PA2-IPX, adapter) | USART2: PD6 RX, PD5 TX | UART veza radi, bežični dio nije podešen (#17) |
 | 4 | Zigbee modul 2 (isti tip) | USART6: PC7 RX, PC6 TX | kao gore |
 | 3, 5 | zauzima energija: Motion click (socket 3), Relay 3 click (socket 5), vidi #55 | PD2/PB4 (socket 3), PE15/PD7 (socket 5) | pinovi u `.ioc` (#68) |
-| van soketa | Ventilator (PC ventilator 12 V, 4-pinski) | PWM na PD12 (pin 4 ventilatora), zasebno napajanje 12 V, zajednička masa (#13) | pin u kodu; testirati na ploči |
+| van soketa | Ventilator (PC ventilator 12 V, 4-žični: crvena +, crna GND, plava PWM, žuta tahometar) | PWM (plava) na PD12, zasebno napajanje 12 V, zajednička masa (#13) | testirano na ploči: brzina 2–100 %, na 0 % staje |
 | van soketa | Temp&Hum 17 (HS3001), Ambient 11 (VEML6035) | I2C1 žicama: PB8 SCL, PB9 SDA, 3V3, GND (adrese `0x44` i `0x29`) | planirano; provjeri `komfor/i2c_scan` poslije spajanja |
 
 I2C ima dvije magistrale: I2C1 (PB8 SCL, PB9 SDA, socketi 1-3) i I2C2 (PF1 SCL, PF0 SDA, socketi 4-5).
