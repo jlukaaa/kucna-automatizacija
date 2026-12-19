@@ -1,0 +1,70 @@
+# Plan ožičenja i dijeljenih podataka
+
+Svaki podsistem napravi svoju maketu samostalno (svoja ploča, svoj `client_id`), a na kraju se sve
+spaja u jedan sistem. Ovaj dokument određuje **ko objavljuje koji podatak** i **koliko žica i kablova
+ide ka maketi**, da se pri spajanju ne sudare ni podaci ni pinovi. Pinovi se i dalje prvo upisuju u
+[`pinout.md`](pinout.md), a MQTT pravila su u [`mqtt-contract.md`](mqtt-contract.md).
+
+## Pravilo: jedan vlasnik, ostali čitaju preko MQTT-a
+
+Svaka fizička veličina ima **jednog vlasnika** koji je mjeri i objavljuje u svom namespace-u.
+Drugi podsistemi je samo **čitaju** (pretplata ili HA automatizacija, #22) i ne spajaju isti senzor
+još jednom. Zbog toga radi isto kad su ploče odvojene i kad se spoje u jedan firmver: potrošač se
+pretplati na topic vlasnika.
+
+| Veličina / uređaj | Vlasnik | Topic | Ko čita (predlog) |
+|---|---|---|---|
+| Temperatura sobe | komfor | `komfor/room_temp` | energija (grijanje) |
+| Vlažnost sobe | komfor | `komfor/room_humidity` | |
+| Osvijetljenost | komfor | `komfor/room_lux` | |
+| Rasvjeta (DALI) | komfor | `komfor/dali/set`, `komfor/dali/state` | sigurnost (alarm pali svjetla), preko HA |
+| Ventilator | komfor | `komfor/fan/set` (planirano) | HA automatizacija po temperaturi |
+| Prisustvo (PIR) | **dogovoriti** (energija ili sigurnost) | | komfor (svjetlo po prisustvu) |
+| Grijač, struja | energija | `energija/...` | |
+| Alarm | sigurnost | `sigurnost/...` | komfor (rasvjeta) |
+
+Otvoreno: ko drži PIR i da li se mjeri jedna temperatura za sobu (komfor), pa je energija koristi
+umjesto vlastitog Temp&Hum clicka (#58, isti HS3001 na 0x44).
+
+## Komfor: signali i žice
+
+Senzori ne moraju biti u mikroBUS socketu. Idu žicama ka maketi, a na ploči na pin header.
+
+| Signal | Od | Do | Žice | Kabl | Pin na ploči |
+|---|---|---|---|---|---|
+| I2C1: HS3001 (0x44), VEML6035 (0x29) | ploča | senzori u maketi | 6: SDA, SCL, 3V3, GND×3 | **Cat6 #1**, SDA i SCL svaki upareni s GND | PB9 SDA, PB8 SCL, 3V3, GND (provjeriti header) |
+| DALI sabirnica | DALI 2 click (socket 1) | lampa / driver | 2: DA+, DA- | zaseban kabl | u socketu (PE11 TX, PD3 RX); napajanje sabirnice posebno (#16) |
+| RS-485 (A, B, GND) | RS-485 click | čvor u maketi | 3 | **Cat6 #2**, A/B jedna parica | pinovi UART-a click socketa (zavisi od socketa) |
+| Zigbee | moduli u socketima 2 i 4 | bežično | 0 | antene IPEX van kućišta | USART2 (PD5/PD6), USART6 (PC6/PC7) |
+| Ventilator (ako je bežičan) | Zigbee čvor | ventilator | 0 na strani ploče | čvor ima svoje napajanje | nema |
+
+Pravila za kablove:
+
+- **I2C je kratak**: do oko 1 m pri 100 kHz; napon samo 3,3 V; click-ovi već imaju pull-up otpornike
+  (ne dodavati nove ako ukupno spada ispod ~2 kΩ).
+- **Mrežni napon (230 V) nikad ne ide u Cat6** ni uz niskonaponske kablove; releji i lampe imaju
+  odvojene, označene vodove.
+- **Ne koristiti RJ45 priključak za senzore**, da se ne utakne u switch.
+- Jedan Cat6 ima 8 žila; slobodne ostaviti kao rezervu (npr. INT linija senzora).
+
+## Resursi ploče (za spajanje u jednu ploču)
+
+| Resurs | Stanje | Rizik |
+|---|---|---|
+| mikroBUS socketi | 5: DALI (1), Zigbee (2, 4), Motion (3), Relay 3 (5) | **svi zauzeti**; RS-485 i sigurnost traže još, pa ostalo žicama preko headera |
+| I2C adrese | 0x44 (HS3001), 0x29 (VEML6035) | isti HS3001 u #58: jedan senzor ili druga sabirnica (I2C2) |
+| USART | USART2, USART6 zauzeti; USART1 i USART3 slobodni | RS-485 ide na jedan od slobodnih |
+| Zigbee mreža | komfor i energija (#60) imaju svoje module | različit PAN ID i kanal da se ne miješaju |
+| IP, MAC, `client_id` | plan u `mqtt-contract.md` | već dodijeljeno (.2, .3, .4) |
+
+## Sigurnost i energija: dopuniti
+
+Isti format kao tabela komfora (signal, od, do, broj žica, kabl, pin). Prvo upisati pinove u
+[`pinout.md`](pinout.md), pa tek onda ovdje.
+
+| Signal | Od | Do | Žice | Kabl | Pin na ploči |
+|---|---|---|---|---|---|
+| (energija) Relay 3 click | socket 5 | grijač | | | PE15, PD7 |
+| (energija) Motion click | socket 3 | | | | PD2, PB4 |
+| (energija) AMR Current click | | | | | |
+| (sigurnost) | | | | | |
