@@ -55,6 +55,12 @@ views:
           - entity: switch.stm32_gateway_svjetlo
             name: LED na ploči
       - type: entities
+        title: Ventilator
+        show_header_toggle: false
+        entities:
+          - entity: fan.stm32_gateway_ventilator
+            name: Ventilator
+      - type: entities
         title: Soba
         entities:
           - entity: sensor.stm32_gateway_temperatura_sobe

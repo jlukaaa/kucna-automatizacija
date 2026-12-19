@@ -40,6 +40,7 @@ Status: `u upotrebi` (u `.ioc`), `predlozeno` (jos nije u `.ioc`, treba potvrdit
 | `PD6` | USART2_RX | komfor | u upotrebi | vidi `PD5` |
 | `PC6` | USART6_TX | komfor | u upotrebi | Zigbee modul 2, mikroBUS socket 4; isti pinovi su i na USB-UART konektoru ploce (#17) |
 | `PC7` | USART6_RX | komfor | u upotrebi | vidi `PC6` |
+| `PD12` | TIM4_CH1 (PWM 25 kHz) | komfor | u upotrebi | ventilator (#13), mikroBUS PWM pin (natpis PWM na MCU kartici); podešen u kodu `App/comfort/fan.c`, ne u CubeMX-u |
 | `PE15` | RELAY1 (GPIO izlaz) | energija | u upotrebi | Relay 3 click, relej 1 (grijač), mikroBUS socket 5 RST (#56) |
 | `PD7` | RELAY2 (GPIO izlaz) | energija | u upotrebi | Relay 3 click, relej 2, mikroBUS socket 5 CS (#56) |
 | `PD2` | PIR_OUT (GPIO ulaz) | energija | u upotrebi | Motion click izlaz, mikroBUS socket 3 INT (#57) |
@@ -54,9 +55,11 @@ napomena), prije nego pin dodaju u CubeMX.
 |---|---|---|
 | ADC1 (kanali TEMPSENSOR i VREFINT) | komfor | polling, `adc_read_channel()` u `App/comfort/comfort.c`; novi kanali drugih podsistema idu preko istog ADC1 (ne preko drugog bez dogovora) |
 | ETH + LwIP | zajednicko | MQTT sloj u `App/core/mqtt_app.c` |
+| TIM4 (CH1 na PD12) | komfor | PWM ventilatora, registri direktno u `App/comfort/fan.c` |
+| TIM6 | komfor | DALI, 2400 Hz, `App/comfort/dali.c` |
 | SysTick | zajednicko | HAL vremenska baza (`HAL_GetTick`), prioritet 15 |
 
-Slobodno (nije zauzeto u CubeMX projektu): tajmeri, SPI, USART1 i USART3, DMA. Prije upotrebe
+Slobodno (nije zauzeto u CubeMX projektu): ostali tajmeri (PD13–PD15 su TIM4 CH2–CH4, također natpisani PWM), SPI, USART1 i USART3, DMA. Prije upotrebe
 dopisati u tabelu iznad.
 
 ## Napomene o ploci (MikroE Fusion for STM32 v8)

@@ -39,6 +39,7 @@ C_SOURCES =  \
 ../common/lib/sensor_math.c \
 ../common/lib/dali_frame.c \
 ../common/lib/hex_util.c \
+../common/lib/pwm_util.c \
 App/app.c \
 App/core/mqtt_app.c \
 App/core/phy_recover.c \
@@ -47,6 +48,7 @@ App/comfort/climate.c \
 App/comfort/ambient.c \
 App/comfort/dali.c \
 App/comfort/zigbee.c \
+App/comfort/fan.c \
 App/energy/energy.c \
 Core/Src/main.c \
 Core/Src/stm32f4xx_it.c \

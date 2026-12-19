@@ -21,6 +21,7 @@ Moduli su click-ovi u mikroBUS socketima kartice (pinovi po socketu su u šemi S
 | 2 | Zigbee modul 1 (Ebyte E18-MS1PA2-IPX, adapter) | USART2: PD6 RX, PD5 TX | UART veza radi, bežični dio nije podešen (#17) |
 | 4 | Zigbee modul 2 (isti tip) | USART6: PC7 RX, PC6 TX | kao gore |
 | 3, 5 | zauzima energija: Motion click (socket 3), Relay 3 click (socket 5), vidi #55 | PD2/PB4 (socket 3), PE15/PD7 (socket 5) | pinovi u `.ioc` (#68) |
+| van soketa | Ventilator (PC ventilator 12 V, 4-pinski) | PWM na PD12 (pin 4 ventilatora), zasebno napajanje 12 V, zajednička masa (#13) | pin u kodu; testirati na ploči |
 | van soketa | Temp&Hum 17 (HS3001), Ambient 11 (VEML6035) | I2C1 žicama: PB8 SCL, PB9 SDA, 3V3, GND (adrese `0x44` i `0x29`) | planirano; provjeri `komfor/i2c_scan` poslije spajanja |
 
 I2C ima dvije magistrale: I2C1 (PB8 SCL, PB9 SDA, socketi 1-3) i I2C2 (PF1 SCL, PF0 SDA, socketi 4-5).
@@ -34,6 +35,7 @@ nisu uvijek poklapali sa šemom; kad se promijeni raspored, provjeri `komfor/i2c
 | `comfort.c` | LED prekidač, uptime, temperatura čipa (ADC1), tasteri BTN1/BTN2, discovery tabela |
 | `climate.c` | HS3001: temperatura i vlažnost sobe (mjerenje na 2 s) |
 | `ambient.c` | VEML6035: osvijetljenost |
+| `fan.c` | PWM ventilatora: TIM4 CH1 na PD12, 25 kHz (`common/lib/pwm_util` računa duty) |
 | `dali.c` | DALI okvir i predajnik (TIM6, 2400 Hz); logika okvira je u `common/lib/dali_frame` |
 | `zigbee.c` | UART most za dva Zigbee modula (USART2, USART6) |
 | `../core/phy_recover.c` | oporavak PHY-a poslije reseta MCU-a |
@@ -48,6 +50,8 @@ nisu uvijek poklapali sa šemom; kad se promijeni raspored, provjeri `komfor/i2c
 | `komfor/room_temp`, `komfor/room_humidity`, `komfor/room_lux` | ploča → HA | °C, %, lx (ako je senzor spojen) |
 | `komfor/i2c_scan` | ploča → HA | adrese nađene na I2C (npr. `i2c2:29,44`), `none` ako nema |
 | `komfor/dali/set`, `komfor/dali/state`, `komfor/dali/bri/set` | HA ↔ ploča | DALI svjetlo: `ON`/`OFF`, svjetlina 0-100 |
+| `komfor/fan/set`, `komfor/fan` | HA ↔ ploča | ventilator: `ON`/`OFF`, stanje |
+| `komfor/fan/pct/set`, `komfor/fan/pct` | HA ↔ ploča | brzina ventilatora 0-100 % (0 = isključen) |
 | `komfor/zigbee/zbN/rx` | ploča → HA | primljeni paket u obliku `48 65 6C | Hel` |
 | `komfor/zigbee/zbN/tx`, `komfor/zigbee/zbN/txt` | HA → ploča | šalje se na UART kao heks bajtovi odnosno tekst |
 

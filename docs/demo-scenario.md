@@ -46,10 +46,11 @@ dio proradi, i tek tada ga stavljaju u scenario.
 | 3 | Pritisni **taster 1 i 2** na ploči | `komfor/button1/2` na dashboardu, na stranici *Komfor* | provjeri retained `config` poruke u `homeassistant/#` |
 | 4 | **Temperatura i vlažnost:** zagrij senzor dlanom | grafik na stranici *Komfor* raste | `komfor/i2c_scan`; provjeri SDA/SCL i 3,3 V |
 | 5 | **Svjetlost:** zakloni pa osvijetli senzor telefonom | `komfor/room_lux` pada i raste | isto kao korak 4 |
-| 6 | **Rasvjeta (DALI):** uključi i zatamni slajderom | lampa reaguje (kad #16 proradi) | **(dopuniti)** poslije provjere sabirnice i lampe |
-| 7 | **Sigurnost:** okini alarm | **(dopuniti)** | **(dopuniti)** |
-| 8 | **Energija:** prisustvo ili grijač | **(dopuniti)** | **(dopuniti)** |
-| 9 | **Automatizacija između podsistema** (#22): npr. alarm uključuje svjetla, prisustvo uključuje grijanje | **(dopuniti)** | **(dopuniti)** |
+| 6 | **Ventilator:** uključi i mijenjaj brzinu u HA | ventilator se vrti, brzina prati slajder | `mosquitto_pub -t komfor/fan/pct/set -m 60`; provjeri 12 V napajanje i zajedničku masu |
+| 7 | **Rasvjeta (DALI):** uključi i zatamni slajderom | lampa reaguje (kad #16 proradi) | **(dopuniti)** poslije provjere sabirnice i lampe |
+| 8 | **Sigurnost:** okini alarm | **(dopuniti)** | **(dopuniti)** |
+| 9 | **Energija:** prisustvo ili grijač | **(dopuniti)** | **(dopuniti)** |
+| 10 | **Automatizacija između podsistema** (#22): npr. alarm uključuje svjetla, prisustvo uključuje grijanje | **(dopuniti)** | **(dopuniti)** |
 
 Zigbee (#17) ne ulazi u scenario dok moduli ne razmjenjuju poruke. Za sada postoji samo UART most
 (`komfor/zigbee/zbN/rx|tx`), bez bežične veze.
