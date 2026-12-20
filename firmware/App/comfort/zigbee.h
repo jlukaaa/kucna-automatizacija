@@ -25,6 +25,19 @@
 #define CFG_ZB2_RX "{\"name\":\"Zigbee 2 prijem\",\"uniq_id\":\"komfor_zb2_rx\",\"stat_t\":\"komfor/zigbee/zb2/rx\"," \
                    "\"avty_t\":\"komfor/status\",\"dev\":{\"ids\":[\"komfor\"]}}"
 
+/* Primljena poruka drugog modula (zbN/data) i unos teksta koji modul N salje drugom modulu (zbN/send). */
+#define CFG_ZB1_DATA "{\"name\":\"Zigbee 1 poruka\",\"uniq_id\":\"komfor_zb1_data\",\"stat_t\":\"komfor/zigbee/zb1/data\"," \
+                     "\"avty_t\":\"komfor/status\",\"dev\":{\"ids\":[\"komfor\"]}}"
+
+#define CFG_ZB2_DATA "{\"name\":\"Zigbee 2 poruka\",\"uniq_id\":\"komfor_zb2_data\",\"stat_t\":\"komfor/zigbee/zb2/data\"," \
+                     "\"avty_t\":\"komfor/status\",\"dev\":{\"ids\":[\"komfor\"]}}"
+
+#define CFG_ZB1_SEND "{\"name\":\"Zigbee 1 salje\",\"uniq_id\":\"komfor_zb1_send\",\"cmd_t\":\"komfor/zigbee/zb1/send\"," \
+                     "\"max\":64,\"avty_t\":\"komfor/status\",\"dev\":{\"ids\":[\"komfor\"]}}"
+
+#define CFG_ZB2_SEND "{\"name\":\"Zigbee 2 salje\",\"uniq_id\":\"komfor_zb2_send\",\"cmd_t\":\"komfor/zigbee/zb2/send\"," \
+                     "\"max\":64,\"avty_t\":\"komfor/status\",\"dev\":{\"ids\":[\"komfor\"]}}"
+
 /* Pretplate koje ovaj sloj obraduje (vidi zigbee_on_message). */
 #define ZIGBEE_SUBSCRIPTIONS \
   "komfor/zigbee/zb1/tx", "komfor/zigbee/zb1/txt", "komfor/zigbee/zb2/tx", "komfor/zigbee/zb2/txt", \

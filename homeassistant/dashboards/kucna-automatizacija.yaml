@@ -87,7 +87,19 @@ views:
           - entity: binary_sensor.stm32_gateway_taster_2
             name: Taster 2
       - type: entities
-        title: Zigbee (zadnji primljeni paket)
+        title: Zigbee (bežična veza modul 1 ↔ modul 2)
+        show_header_toggle: false
+        entities:
+          - entity: text.stm32_gateway_zigbee_1_salje
+            name: Modul 1 šalje (upiši poruku)
+          - entity: sensor.stm32_gateway_zigbee_2_poruka
+            name: Modul 2 primio
+          - entity: text.stm32_gateway_zigbee_2_salje
+            name: Modul 2 šalje (upiši poruku)
+          - entity: sensor.stm32_gateway_zigbee_1_poruka
+            name: Modul 1 primio
+      - type: entities
+        title: Zigbee (zadnji sirovi paket)
         entities:
           - entity: sensor.stm32_gateway_zigbee_1_prijem
             name: Modul 1 (heks | tekst)

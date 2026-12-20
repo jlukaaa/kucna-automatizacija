@@ -76,7 +76,7 @@ U odgovoru `55 2A 00 00 <mreža> <tip> ...` mrežni status `00` je „u mreži�
 docker exec mosquitto mosquitto_sub -t 'komfor/zigbee/#' -v     # terminal 1
 docker exec mosquitto mosquitto_pub -t 'komfor/zigbee/zb1/send' -m 'zdravo'   # terminal 2
 ```
-Poruka stiže na `komfor/zigbee/zb2/data` kao `zdravo`, a obrnuto sa `zb2/send` na `zb1/data`. Na `rx` se uz to vide sirovi okviri (potvrda slanja `8F 02`, odgovor `82 0B`, redovni izvještaj `82 0A`).
+Poruka stiže na `komfor/zigbee/zb2/data` kao `zdravo`, a obrnuto sa `zb2/send` na `zb1/data`. U Home Assistantu isto radi kartica *Zigbee* na stranici *Komfor* (polja „Modul N šalje“ i „Modul N primio“). Na `rx` se uz to vide sirovi okviri (potvrda slanja `8F 02`, odgovor `82 0B`, redovni izvještaj `82 0A`).
 
 ## Poznata ograničenja
 
