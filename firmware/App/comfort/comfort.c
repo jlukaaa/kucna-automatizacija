@@ -74,6 +74,10 @@ static const mqtt_discovery_t discovery[] = {
     {"homeassistant/fan/komfor_fan/config", CFG_FAN},
     {"homeassistant/sensor/komfor_zb1_rx/config", CFG_ZB1_RX},
     {"homeassistant/sensor/komfor_zb2_rx/config", CFG_ZB2_RX},
+    {"homeassistant/sensor/komfor_zb1_data/config", CFG_ZB1_DATA},
+    {"homeassistant/sensor/komfor_zb2_data/config", CFG_ZB2_DATA},
+    {"homeassistant/text/komfor_zb1_send/config", CFG_ZB1_SEND},
+    {"homeassistant/text/komfor_zb2_send/config", CFG_ZB2_SEND},
 };
 
 static const char *const subscriptions[] = {

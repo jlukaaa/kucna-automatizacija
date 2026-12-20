@@ -48,12 +48,13 @@ dio proradi, i tek tada ga stavljaju u scenario.
 | 5 | **Svjetlost:** zakloni pa osvijetli senzor telefonom | `komfor/room_lux` pada i raste | isto kao korak 4 |
 | 6 | **Ventilator:** uključi i mijenjaj brzinu u HA | ventilator se vrti, brzina prati slajder | `mosquitto_pub -t komfor/fan/pct/set -m 60`; provjeri 12 V napajanje i zajedničku masu |
 | 7 | **Rasvjeta (DALI):** uključi i zatamni slajderom | lampa reaguje (kad #16 proradi) | **(dopuniti)** poslije provjere sabirnice i lampe |
-| 8 | **Sigurnost:** okini alarm | **(dopuniti)** | **(dopuniti)** |
-| 9 | **Energija:** prisustvo ili grijač | **(dopuniti)** | **(dopuniti)** |
-| 10 | **Automatizacija između podsistema** (#22): npr. alarm uključuje svjetla, prisustvo uključuje grijanje | **(dopuniti)** | **(dopuniti)** |
+| 8 | **Bežična veza (Zigbee):** na stranici *Komfor* u kartici *Zigbee* upiši poruku u „Modul 1 šalje“ | ista poruka se pojavi u „Modul 2 primio“ (i obrnuto sa „Modul 2 šalje“) | `komfor/zigbee/zb1/send` ručno; provjeri da su oba modula u mreži (`comfort/README.md`, *Zigbee*) |
+| 9 | **Sigurnost:** okini alarm | **(dopuniti)** | **(dopuniti)** |
+| 10 | **Energija:** prisustvo ili grijač | **(dopuniti)** | **(dopuniti)** |
+| 11 | **Automatizacija između podsistema** (#22): npr. alarm uključuje svjetla, prisustvo uključuje grijanje | **(dopuniti)** | **(dopuniti)** |
 
-Zigbee (#17) ne ulazi u scenario dok moduli ne razmjenjuju poruke. Za sada postoji samo UART most
-(`komfor/zigbee/zbN/rx|tx`), bez bežične veze.
+Oba Zigbee modula su trenutno na istoj ploči (soketi 2 i 4), pa korak 8 pokazuje bežični prijenos između dva
+modula, a ne zaseban bežični čvor u prostoriji.
 
 ## Checklista neposredno prije početka
 
