@@ -12,19 +12,24 @@ Drugi podsistemi je samo **čitaju** (pretplata ili HA automatizacija, #22) i ne
 još jednom. Zbog toga radi isto kad su ploče odvojene i kad se spoje u jedan firmver: potrošač se
 pretplati na topic vlasnika.
 
-| Veličina / uređaj | Vlasnik | Topic | Ko čita (predlog) |
+| Veličina / uređaj | Vlasnik | Topic | Ko koristi (predlog) |
 |---|---|---|---|
 | Temperatura sobe | komfor | `komfor/room_temp` | energija (grijanje) |
 | Vlažnost sobe | komfor | `komfor/room_humidity` | |
 | Osvijetljenost | komfor | `komfor/room_lux` | |
-| Rasvjeta (DALI) | komfor | `komfor/dali/set`, `komfor/dali/state` | sigurnost (alarm pali svjetla), preko HA |
-| Ventilator | komfor | `komfor/fan/set`, `komfor/fan/pct/set` | HA automatizacija po temperaturi |
-| Prisustvo (PIR) | **dogovoriti** (energija ili sigurnost) | | komfor (svjetlo po prisustvu) |
+| Kvalitet zraka (CCS811, #41) | komfor | još nije definisan | sigurnost (dim, alarm) |
+| Rasvjeta (DALI) | komfor | `komfor/dali/set`, `komfor/dali/state` | samo komfor; upravlja po alarmu i prisustvu, preko HA |
+| Ventilator | komfor | `komfor/fan/set`, `komfor/fan/pct/set` | energija (po temperaturi) i sigurnost (po dimu), preko HA automatizacije |
+| Prisustvo (PIR) | energija (Motion click, #57) | `energija/soba/prisustvo/state` | komfor (svjetlo po prisustvu), sigurnost |
 | Grijač, struja | energija | `energija/...` | |
+| Dim | sigurnost | topic određuje sigurnost | komfor (ventilator), preko HA |
 | Alarm | sigurnost | `sigurnost/...` | komfor (rasvjeta) |
 
-Otvoreno: ko drži PIR i da li se mjeri jedna temperatura za sobu (komfor), pa je energija koristi
-umjesto vlastitog Temp&Hum clicka (#58, isti HS3001 na 0x44).
+Komfor ne spaja vlastiti PIR, nego koristi prisustvo iz energije. Ventilator drugi podsistemi ne
+upravljaju direktno iz firmvera, nego preko HA automatizacija (#22) koje šalju na topice komfora.
+
+Otvoreno: da li se mjeri jedna temperatura za sobu (komfor), pa je energija koristi umjesto
+vlastitog Temp&Hum clicka (#58, isti HS3001 na 0x44).
 
 ## Komfor: signali i žice
 
