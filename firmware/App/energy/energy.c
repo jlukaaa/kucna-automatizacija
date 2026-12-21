@@ -67,13 +67,14 @@ static uint8_t pending;
 typedef struct {
   GPIO_TypeDef *port;
   uint16_t pin;
+  const char *set_topic;
   const char *state_topic;
   uint8_t pend_bit;
 } relay_t;
 
 static const relay_t relays[] = {
-    {RELAY1_GPIO_Port, RELAY1_Pin, RELE1_STATE, PEND_RELE1},
-    {RELAY2_GPIO_Port, RELAY2_Pin, RELE2_STATE, PEND_RELE2},
+    {RELAY1_GPIO_Port, RELAY1_Pin, RELE1_SET, RELE1_STATE, PEND_RELE1},
+    {RELAY2_GPIO_Port, RELAY2_Pin, RELE2_SET, RELE2_STATE, PEND_RELE2},
 };
 #define RELAY_COUNT (sizeof(relays) / sizeof(relays[0]))
 
@@ -172,10 +173,8 @@ static int parse_on_off(const uint8_t *data, uint16_t len) {
 }
 
 static int energy_on_message(const char *topic, const uint8_t *data, uint16_t len) {
-  const char *const set_topics[RELAY_COUNT] = {RELE1_SET, RELE2_SET};
-
   for (size_t i = 0; i < RELAY_COUNT; i++) {
-    if (strcmp(topic, set_topics[i]) == 0) {
+    if (strcmp(topic, relays[i].set_topic) == 0) {
       int on = parse_on_off(data, len);
       if (on >= 0) {
         HAL_GPIO_WritePin(relays[i].port, relays[i].pin, on ? GPIO_PIN_SET : GPIO_PIN_RESET);
