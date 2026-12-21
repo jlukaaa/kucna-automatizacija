@@ -41,6 +41,7 @@ C_SOURCES =  \
 ../common/lib/hex_util.c \
 ../common/lib/pwm_util.c \
 ../common/lib/zb_frame.c \
+../common/lib/amr_current.c \
 App/app.c \
 App/core/mqtt_app.c \
 App/core/phy_recover.c \
