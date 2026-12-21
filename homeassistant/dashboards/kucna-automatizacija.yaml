@@ -43,6 +43,9 @@ views:
       - type: tile
         entity: binary_sensor.stm32_energija_prisustvo
         name: Prisustvo
+      - type: tile
+        entity: sensor.stm32_energija_snaga_grijaca
+        name: Snaga grijača
       - type: markdown
         title: Sigurnost
         content: >-
@@ -145,6 +148,19 @@ views:
         entities:
           - entity: binary_sensor.stm32_energija_prisustvo
             name: Prisustvo
+      - type: entities
+        title: Potrošnja grijača
+        entities:
+          - entity: sensor.stm32_energija_struja_grijaca
+            name: Struja
+          - entity: sensor.stm32_energija_snaga_grijaca
+            name: Snaga (12 V)
+      - type: history-graph
+        title: Snaga grijača, zadnjih 6 sati
+        hours_to_show: 6
+        entities:
+          - entity: sensor.stm32_energija_snaga_grijaca
+            name: Snaga
       - type: history-graph
         title: Grijač i prisustvo, zadnjih 6 sati
         hours_to_show: 6
