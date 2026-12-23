@@ -9,7 +9,7 @@ koji se potvrđuje prije crtanja šeme.
 flowchart LR
   subgraph G["Gateway: STM32 ploča (Ethernet, MQTT)"]
     ZC["E18 koordinator (zb2, socket 4)"]
-    RS["RS-485 transiver 3,3 V (USART1 ili USART3)"]
+    RS["RS485 2 click u socketu 2 (USART2)"]
   end
   subgraph N1["Čvor 1: Zigbee"]
     M1["PIC24FJ64GA702"] --- ZR["E18 ruter"]
@@ -106,8 +106,9 @@ Druga strana veze je STM32 ploča komfora; kad se podsistemi spoje, to je jedna 
 
 - **Zigbee:** koordinator je postojeći E18 (zb2, socket 4). Čvor 1 koristi drugi E18 modul kao ruter, pa
   uparivanje radi isto kao danas (dugi pa kratki pritisak NWK_KEY).
-- **RS-485:** 3,3 V transiver (modul sa SN65HVD72 ili MAX3485) žicama na USART1 (PB6/PB7) ili USART3
-  (PD8/PD9), DE i RE na jednom slobodnom GPIO-u. Pinove upisati u `pinout.md` i `.ioc` kad se izaberu.
+- **RS-485:** RS485 2 click (MIKROE-2700, MAX3471, 3,3 V) u mikroBUS socketu 2, USART2 (PD5/PD6). Socket 2
+  se oslobađa kad Zigbee ruter (zb1) pređe na čvor 1. DE ide na CS, a RE na PWM pin socketa; te pinove
+  provjeriti u šemi ploče i upisati u `pinout.md` i `.ioc`. Na kraju sabirnice treba terminator 120 Ω.
 
 ## Lista dijelova (po jednom čvoru)
 
@@ -131,13 +132,13 @@ Druga strana veze je STM32 ploča komfora; kad se podsistemi spoje, to je jedna 
 
 Clickovi koji ulaze u slot (nisu dio PCB-a): Temp&Hum 17 click (MIKROE-4702, već imamo) i Motion click
 (MIKROE-1589; Anđela ga ima na svojoj ploči, za čvor 2 treba još jedan ili njen).
-Na gateway strani još: RS-485 modul na 3,3 V, žice i Cat6 kabl.
+Na gateway strani još: RS485 2 click (MIKROE-2700) i Cat6 kabl.
 
 ## Rokovi (prijedlog)
 
 | Do | Šta |
 |---|---|
-| 28. 12. | potvrđeni pinovi i BOM; KiCad projekat sa footprintima (E18, SOIC-28, SOIC-8, moduli) |
+| 28. 12. | potvrđeni pinovi i BOM; KiCad projekat sa footprintima (E18, SOIC-28, SOIC-8, mikroBUS) |
 | 4. 1. | šeme oba čvora, ERC bez grešaka |
 | 11. 1. | raspored obje ploče, DRC bez grešaka |
 | 14. 1. | pregled šema i rasporeda (kolege, profesor ako stigne) |
@@ -148,7 +149,7 @@ Na gateway strani još: RS-485 modul na 3,3 V, žice i Cat6 kabl.
 
 PIC24FJ64GA702 u SOIC-28 (širina 7,5 mm), SN65HVD72 u SOIC-8, E18-MS1PA2-IPX (24 pina, razmak
 1,27 mm, crtež je u priručniku; vjerovatno nema u standardnoj biblioteci), zaglavlja 2,54 mm (ICSP,
-debug UART, moduli HS3001 i AM312), vijčana stezaljka 5,08 mm, otpornici i kondenzatori u 0603 ili 0805,
+debug UART, mikroBUS slot), vijčana stezaljka 5,08 mm, otpornici i kondenzatori u 0603 ili 0805,
 LED-ovi i tasteri. Svaki dio u BOM-u treba imati tačan broj dijela proizvođača i dobavljača.
 
 ## Otvorena pitanja
