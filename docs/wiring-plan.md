@@ -42,8 +42,8 @@ Senzori ne moraju biti u mikroBUS socketu. Idu žicama ka maketi, a na ploči na
 |---|---|---|---|---|---|
 | I2C1: HS3001 (0x44), VEML6035 (0x29) | ploča | senzori u maketi | 6: SDA, SCL, 3V3, GND×3 | **Cat6 #1**, SDA i SCL svaki upareni s GND | I2C1: PB9 SDA, PB8 SCL (natpisi na MCU kartici SiBRAIN), 3V3 i GND s kartice ili s bilo kojeg 3V3/GND pina ploče |
 | DALI sabirnica | DALI 2 click (socket 1) | lampa / driver | 2: DA+, DA- | zaseban kabl | u socketu (PE11 TX, PD3 RX); napajanje sabirnice posebno (#16) |
-| RS-485 (A, B, GND) | RS-485 transiver na 3,3 V (modul ili click, žicama) | čvor na mini PCB-u (MCU + transiver, PIR i LDR) | 3 | **Cat6 #2**, A/B jedna parica | USART1 (PB6/PB7) ili USART3 (PD8/PD9), DE/RE na slobodnom GPIO-u; pinove upisati u `pinout.md` (#15) |
-| Zigbee | moduli u socketima 2 i 4 | bežično | 0 | antene IPEX van kućišta | USART2 (PD5/PD6), USART6 (PC6/PC7) |
+| RS-485 (A, B, GND) | RS485 2 click (MAX3471, 3,3 V) u socketu 2 kad Zigbee ruter pređe na mini PCB | čvor na mini PCB-u (MCU + SN65HVD72, Motion click u mikroBUS slotu) | 3 | **Cat6 #2**, A/B jedna parica | USART2 (PD5/PD6); DE na CS i RE na PWM pin socketa 2, pinove provjeriti u šemi ploče i upisati u `pinout.md` (#15) |
+| Zigbee | koordinator u socketu 4; ruter u socketu 2 dok čvor 1 nije gotov | bežično | 0 | antene IPEX van kućišta | USART6 (PC6/PC7); USART2 (PD5/PD6) dok je ruter u socketu 2 |
 | Ventilator (PWM) | ploča | PC ventilator 12 V, 4 žice (crvena +, crna GND, plava PWM, žuta tahometar) | 2 u Cat6: PWM (plava ventilatora) i GND, iz iste parice | **Cat6 #1**, preostala parica; 12 V adapter spojen na ventilator, ne kroz Cat6; GND adaptera, crna žica ventilatora i GND iz Cat6 na jednoj tački | PD12 (TIM4 CH1), GND ploče |
 
 Veze komfora: Ethernet između ploče i laptopa (MQTT), I2C senzori na Cat6 kablu, **RS-485** do
@@ -64,9 +64,9 @@ Pravila za kablove:
 
 | Resurs | Stanje | Rizik |
 |---|---|---|
-| mikroBUS socketi | 5: DALI (1), Zigbee (2, 4), Motion (3), Relay 3 (5) | **svi zauzeti**; sigurnost traži još, pa ostalo žicama preko headera |
+| mikroBUS socketi | 5: DALI (1), Zigbee (2, 4), Motion (3), Relay 3 (5) | **svi zauzeti**; socket 2 se oslobađa kad Zigbee ruter pređe na mini PCB (tu ide RS-485 click); sigurnost traži još, pa ostalo žicama preko headera |
 | I2C adrese | 0x44 (HS3001), 0x29 (VEML6035) | isti HS3001 u #58: jedan senzor, ili energija na I2C2 (PF0 SDA, PF1 SCL), gdje nema sudara s komforom na I2C1 |
-| USART | USART2, USART6 zauzeti; USART1 i USART3 slobodni | jedan od njih je za RS-485 (#15) |
+| USART | USART2 (socket 2) i USART6 (socket 4) zauzeti; USART1 i USART3 slobodni | USART2 prelazi na RS-485 click kad ruter ode sa socketa 2 (#15) |
 | Zigbee mreža | komfor i energija (#60) imaju svoje module | različit PAN ID i kanal da se ne miješaju |
 | IP, MAC, `client_id` | plan u `mqtt-contract.md` | već dodijeljeno (.2, .3, .4) |
 
