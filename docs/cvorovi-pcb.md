@@ -47,7 +47,8 @@ U konfiguraciji isključiti JTAG (TCK i TDO dijele pinove 17 i 18 sa I2C1).
 Oba čvora imaju isti **mikroBUS slot** (dva ženska zaglavlja 1×8, razmak 2,54 mm) u koji ide gotov click.
 Ploča "glumi senzor": MCU i komunikacija su na ploči, a sam senzor je click koji već imamo. Razmak između
 redova provjeri u mikroBUS specifikaciji i izmjeri na svojoj ploči ili adapteru. Raspored pinova utičnice:
-lijevo AN, RST, CS, SCK, MISO, MOSI, +3,3 V, GND; desno GND, +5 V, SDA, SCL, TX, RX, INT, PWM.
+lijevo odozgo AN, RST, CS, SCK, MISO, MOSI, +3,3 V, GND, a desno u istim redovima PWM, INT, RX, TX, SCL,
+SDA, +5 V, GND (red po red: AN-PWM, RST-INT, CS-RX, SCK-TX, MISO-SCL, MOSI-SDA, +3,3 V-+5 V, GND-GND).
 
 | mikroBUS | MCU pin | Napomena |
 |---|---|---|
@@ -57,7 +58,8 @@ lijevo AN, RST, CS, SCK, MISO, MOSI, +3,3 V, GND; desno GND, +5 V, SDA, SCL, TX,
 | AN | 23 (RB12, AN8) | analogni ulaz |
 | PWM | 24 (RB13, OCM1D) | izlaz MCCP1 |
 | +3,3 V, +5 V, GND | napajanje | 5 V samo ako ga ploča ima |
-| CS, SCK, MISO, MOSI, TX, RX | ne spajaju se | slobodno |
+| CS | 6 (RB2) | izlaz; rezerva za click kome je EN na CS (Motion click, vidi dolje) |
+| SCK, MISO, MOSI, TX, RX | ne spajaju se | slobodno |
 
 Napajanje clickova: Temp&Hum 17 radi na 3,3 ili 5 V (bira se jumperom VCC SEL na clicku), a Motion samo na
 3,3 V. MCU je na 3,3 V, pa oba clicka napajati sa 3,3 V, a VCC SEL na Temp&Hum 17 postaviti na 3,3 V.
@@ -74,7 +76,7 @@ Napajanje clickova: Temp&Hum 17 radi na 3,3 ili 5 V (bira se jumperom VCC SEL na
 
 E18 pinovi 12 i 13 (RUN_LED, NWK_LED) idu na LED-ove sa otpornikom prema 3V3 (aktivni nisko). Priručnik
 označava smjer UART pinova nedosljedno, pa **prije crtanja provjeri multimetrom na postojećem adapteru**
-koji E18 pin prima TX, a koji daje RX. Pinovi 3 i 4 (DC, DD) su za CC Debugger; opcioni 4-pinski header.
+koji E18 pin prima TX, a koji daje RX. Pinovi 3 i 4 (DC, DD) su za CC Debugger; opcioni 5-pinski header (GND, 3V3, DC, DD, RESET), ne mora se lemiti.
 
 Click Temp&Hum 17 nosi HS3001 (I2C adresa 0x44), pa nema potrebe za lemljenjem 6-LGA kućišta.
 
@@ -92,7 +94,7 @@ Transiver: **SN65HVD72** (SOIC-8), 3,3 V, half-duplex, do 250 kbps. Pinovi: 1 R,
 | 17, 18, 23 do 26 | mikroBUS slot | vidi tabelu iznad; Motion click: izlaz na INT, uključivanje (EN) na RST |
 
 Motion click (MIKROE-1589: PIR500B + BISS0001) radi samo na 3,3 V, izlaz pokreta ide na INT, a RST uključuje
-i isključuje senzor. Dokumentacija na jednom mjestu navodi CS umjesto RST za EN; provjeri šemu svog clicka.
+i isključuje senzor. Dokumentacija na jednom mjestu navodi CS umjesto RST za EN, pa su na ploči spojeni i RST (RB15) i CS (RB2); provjeri šemu svog clicka i u firmveru koristi pravi pin.
 Ima i fotootpornik za noćni režim (jumper), pa poseban LDR na ploči nije potreban.
 
 A i B idu na vijčanu stezaljku (A, B, +5 V, GND), bez RJ45 priključka (da se ne utakne u switch).
@@ -129,6 +131,8 @@ Druga strana veze je STM32 ploča komfora; kad se podsistemi spoje, to je jedna 
 | Otpornik 120 Ω + jumper | 0 | 1 | zatvarač sabirnice |
 | Vijčana stezaljka 4 pina | 0 | 1 | A, B, +5 V, GND |
 | Zaglavlje napajanja 5 V | 1 | 0 | |
+| Otpornik 100 kΩ (pull-down DE/RE) | 0 | 1 | da sabirnica bude u prijemu dok MCU ne postavi pin |
+| Zaglavlje CC Debugger 1×5 | 1 | 0 | opciono, ne mora se lemiti |
 
 Clickovi koji ulaze u slot (nisu dio PCB-a): Temp&Hum 17 click (MIKROE-4702, već imamo) i Motion click
 (MIKROE-1589; Anđela ga ima na svojoj ploči, za čvor 2 treba još jedan ili njen).
