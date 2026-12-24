@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "PIC") (type "KiCad") (uri "C:/Users/Admin/Desktop/KA/kucna-automatizacija/comfort/hardware/lib/Microcontroller-PIC24FJ64GA702-I_SO/PIC.pretty") (options "") (descr ""))
+)
