@@ -50,3 +50,4 @@ Plan ožičenja i dijeljenih podataka između podsistema: [`docs/wiring-plan.md`
 Režimi rada i prioriteti podsistema (sigurnost, komfor, efikasnost): [`docs/rezimi-rada.md`](docs/rezimi-rada.md).
 Kako radimo (grane, PR-ovi, commit poruke, izdanja): [`CONTRIBUTING.md`](CONTRIBUTING.md).
 MQTT pravila koja moraju postovati sva tri podsistema: [`docs/mqtt-contract.md`](docs/mqtt-contract.md).
+Mini PCB čvorovi (Zigbee i RS-485): [`docs/cvorovi-pcb.md`](docs/cvorovi-pcb.md).

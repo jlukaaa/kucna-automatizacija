@@ -1,6 +1,7 @@
 # Zajednicki dashboard (#23). Uključen u HA kao YAML dashboard (vidi README.md).
-# Nazivi entiteta (sensor.stm32_gateway_*) nastaju od imena uredjaja "STM32 gateway"
-# iz discovery poruke komfora; ako se ime uredjaja promijeni, ovdje treba promijeniti nazive.
+# Nazivi entiteta nastaju od imena uredjaja iz discovery poruke: komfor "STM32 gateway"
+# (sensor.stm32_gateway_*), energija "STM32 energija" (switch.stm32_energija_*); ako se ime
+# uredjaja promijeni, ovdje treba promijeniti nazive.
 # Sigurnost i energija dodaju svoje kartice u svoje poglede, a u "Pregled" ono sto zele
 # da se vidi na jednom mjestu.
 title: Kućna automatizacija
@@ -36,11 +37,20 @@ views:
       - type: tile
         entity: sensor.stm32_gateway_osvijetljenost_sobe
         name: Osvijetljenost sobe
+      - type: tile
+        entity: switch.stm32_energija_grijac
+        name: Grijač
+      - type: tile
+        entity: binary_sensor.stm32_energija_prisustvo
+        name: Prisustvo
+      - type: tile
+        entity: sensor.stm32_energija_snaga_grijaca
+        name: Snaga grijača
       - type: markdown
-        title: Sigurnost i energija
+        title: Sigurnost
         content: >-
-          Kartice za sigurnost (#19) i energiju (#20) dodaju kolege u poglede
-          **Sigurnost** i **Energija** kad im se pojave entiteti u HA.
+          Kartice za sigurnost (#19) dodaje kolega u pogled **Sigurnost** kad mu se
+          pojave entiteti u HA.
 
   - title: Komfor
     path: komfor
@@ -125,6 +135,42 @@ views:
     path: energija
     icon: mdi:lightning-bolt
     cards:
-      - type: markdown
-        content: >-
-          U izradi (#20). Entiteti sa `energija_*` identifikatorima se dodaju ovdje.
+      - type: entities
+        title: Grijanje
+        show_header_toggle: false
+        entities:
+          - entity: switch.stm32_energija_grijac
+            name: Grijač (relej 1)
+          - entity: switch.stm32_energija_rele_2
+            name: Relej 2
+      - type: entities
+        title: Soba
+        entities:
+          - entity: binary_sensor.stm32_energija_prisustvo
+            name: Prisustvo
+      - type: entities
+        title: Potrošnja grijača
+        entities:
+          - entity: sensor.stm32_energija_struja_grijaca
+            name: Struja
+          - entity: sensor.stm32_energija_snaga_grijaca
+            name: Snaga (12 V)
+      - type: history-graph
+        title: Snaga grijača, zadnjih 6 sati
+        hours_to_show: 6
+        entities:
+          - entity: sensor.stm32_energija_snaga_grijaca
+            name: Snaga
+      - type: history-graph
+        title: Grijač i prisustvo, zadnjih 6 sati
+        hours_to_show: 6
+        entities:
+          - entity: switch.stm32_energija_grijac
+            name: Grijač
+          - entity: binary_sensor.stm32_energija_prisustvo
+            name: Prisustvo
+      - type: entities
+        title: Ploča
+        entities:
+          - entity: sensor.stm32_energija_uptime
+            name: Uptime

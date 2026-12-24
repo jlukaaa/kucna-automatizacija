@@ -8,23 +8,31 @@ ide ka maketi**, da se pri spajanju ne sudare ni podaci ni pinovi. Pinovi se i d
 ## Pravilo: jedan vlasnik, ostali čitaju preko MQTT-a
 
 Svaka fizička veličina ima **jednog vlasnika** koji je mjeri i objavljuje u svom namespace-u.
-Drugi podsistemi je samo **čitaju** (pretplata ili HA automatizacija, #22) i ne spajaju isti senzor
+Zajedničke uređaje (sobni senzori, rasvjeta, ventilator, PIR) drži **komfor**, jer ih koristi
+najviše; energija i sigurnost koriste mjerenja. Drugi podsistemi veličinu samo **čitaju** (pretplata ili HA automatizacija, #22) i ne spajaju isti senzor
 još jednom. Zbog toga radi isto kad su ploče odvojene i kad se spoje u jedan firmver: potrošač se
 pretplati na topic vlasnika.
 
-| Veličina / uređaj | Vlasnik | Topic | Ko čita (predlog) |
+| Veličina / uređaj | Vlasnik | Topic | Ko koristi (predlog) |
 |---|---|---|---|
 | Temperatura sobe | komfor | `komfor/room_temp` | energija (grijanje) |
 | Vlažnost sobe | komfor | `komfor/room_humidity` | |
 | Osvijetljenost | komfor | `komfor/room_lux` | |
-| Rasvjeta (DALI) | komfor | `komfor/dali/set`, `komfor/dali/state` | sigurnost (alarm pali svjetla), preko HA |
-| Ventilator | komfor | `komfor/fan/set`, `komfor/fan/pct/set` | HA automatizacija po temperaturi |
-| Prisustvo (PIR) | **dogovoriti** (energija ili sigurnost) | | komfor (svjetlo po prisustvu) |
+| Kvalitet zraka (CCS811, #41) | komfor | još nije definisan | sigurnost (dim, alarm) |
+| Rasvjeta (DALI) | komfor | `komfor/dali/set`, `komfor/dali/state` | samo komfor; upravlja po alarmu i prisustvu, preko HA |
+| Ventilator | komfor | `komfor/fan/set`, `komfor/fan/pct/set` | energija (po temperaturi) i sigurnost (po dimu), preko HA automatizacije |
+| Prisustvo (PIR) | komfor, od spajanja u jednu ploču | do tada Motion click (#57) objavljuje `energija/soba/prisustvo/state`; poslije spajanja topic komfora, određuje se u #37 | energija, sigurnost, komfor (svjetlo po prisustvu) |
 | Grijač, struja | energija | `energija/...` | |
+| Dim | sigurnost | topic određuje sigurnost | komfor (ventilator), preko HA |
 | Alarm | sigurnost | `sigurnost/...` | komfor (rasvjeta) |
 
-Otvoreno: ko drži PIR i da li se mjeri jedna temperatura za sobu (komfor), pa je energija koristi
-umjesto vlastitog Temp&Hum clicka (#58, isti HS3001 na 0x44).
+Dok su ploče odvojene, Motion click ima samo energija (#57) i komfor ga ne spaja. Kad se ploče spoje,
+PIR postaje komforov, jer ga koriste sva tri podsistema; Motion click je tada jedan, a komfor ga
+objavljuje. Ventilator drugi podsistemi ne upravljaju direktno iz firmvera, nego preko HA
+automatizacija (#22) koje šalju na topice komfora.
+
+Otvoreno: da li se mjeri jedna temperatura za sobu (komfor), pa je energija koristi umjesto
+vlastitog Temp&Hum clicka (#58, isti HS3001 na 0x44).
 
 ## Komfor: signali i žice
 
@@ -34,9 +42,13 @@ Senzori ne moraju biti u mikroBUS socketu. Idu žicama ka maketi, a na ploči na
 |---|---|---|---|---|---|
 | I2C1: HS3001 (0x44), VEML6035 (0x29) | ploča | senzori u maketi | 6: SDA, SCL, 3V3, GND×3 | **Cat6 #1**, SDA i SCL svaki upareni s GND | I2C1: PB9 SDA, PB8 SCL (natpisi na MCU kartici SiBRAIN), 3V3 i GND s kartice ili s bilo kojeg 3V3/GND pina ploče |
 | DALI sabirnica | DALI 2 click (socket 1) | lampa / driver | 2: DA+, DA- | zaseban kabl | u socketu (PE11 TX, PD3 RX); napajanje sabirnice posebno (#16) |
-| RS-485 (A, B, GND) | RS-485 click | čvor u maketi | 3 | **Cat6 #2**, A/B jedna parica | pinovi UART-a click socketa (zavisi od socketa) |
-| Zigbee | moduli u socketima 2 i 4 | bežično | 0 | antene IPEX van kućišta | USART2 (PD5/PD6), USART6 (PC6/PC7) |
+| RS-485 (A, B, GND) | RS485 2 click (MAX3471, 3,3 V) u socketu 2 kad Zigbee ruter pređe na mini PCB | čvor na mini PCB-u (MCU + SN65HVD72, Motion click u mikroBUS slotu) | 3 | **Cat6 #2**, A/B jedna parica | USART2 (PD5/PD6); DE na CS i RE na PWM pin socketa 2, pinove provjeriti u šemi ploče i upisati u `pinout.md` (#15) |
+| Zigbee | koordinator u socketu 4; ruter u socketu 2 dok čvor 1 nije gotov | bežično | 0 | antene IPEX van kućišta | USART6 (PC6/PC7); USART2 (PD5/PD6) dok je ruter u socketu 2 |
 | Ventilator (PWM) | ploča | PC ventilator 12 V, 4 žice (crvena +, crna GND, plava PWM, žuta tahometar) | 2 u Cat6: PWM (plava ventilatora) i GND, iz iste parice | **Cat6 #1**, preostala parica; 12 V adapter spojen na ventilator, ne kroz Cat6; GND adaptera, crna žica ventilatora i GND iz Cat6 na jednoj tački | PD12 (TIM4 CH1), GND ploče |
+
+Veze komfora: Ethernet između ploče i laptopa (MQTT), I2C senzori na Cat6 kablu, **RS-485** do
+žičnog čvora i **Zigbee** do bežičnog čvora. Oba čvora su mini PCB-ovi (MCU + transiver, odnosno MCU +
+Zigbee modul + senzori), prema dogovoru s profesorom; zbog kratkih rokova se rade prije maketa.
 
 Pravila za kablove:
 
@@ -52,9 +64,9 @@ Pravila za kablove:
 
 | Resurs | Stanje | Rizik |
 |---|---|---|
-| mikroBUS socketi | 5: DALI (1), Zigbee (2, 4), Motion (3), Relay 3 (5) | **svi zauzeti**; RS-485 i sigurnost traže još, pa ostalo žicama preko headera |
+| mikroBUS socketi | 5: DALI (1), Zigbee (2, 4), Motion (3), Relay 3 (5) | **svi zauzeti**; socket 2 se oslobađa kad Zigbee ruter pređe na mini PCB (tu ide RS-485 click); sigurnost traži još, pa ostalo žicama preko headera |
 | I2C adrese | 0x44 (HS3001), 0x29 (VEML6035) | isti HS3001 u #58: jedan senzor, ili energija na I2C2 (PF0 SDA, PF1 SCL), gdje nema sudara s komforom na I2C1 |
-| USART | USART2, USART6 zauzeti; USART1 i USART3 slobodni | RS-485 ide na jedan od slobodnih |
+| USART | USART2 (socket 2) i USART6 (socket 4) zauzeti; USART1 i USART3 slobodni | USART2 prelazi na RS-485 click kad ruter ode sa socketa 2 (#15) |
 | Zigbee mreža | komfor i energija (#60) imaju svoje module | različit PAN ID i kanal da se ne miješaju |
 | IP, MAC, `client_id` | plan u `mqtt-contract.md` | već dodijeljeno (.2, .3, .4) |
 
