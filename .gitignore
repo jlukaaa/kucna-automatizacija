@@ -24,3 +24,12 @@ homeassistant/mosquitto/log/
 secrets.yaml
 .env
 *.log
+
+*-backups/
+*.kicad_prl
+fp-info-cache
+*.lck
+
+.history/
+
+gerber/

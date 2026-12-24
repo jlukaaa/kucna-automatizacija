@@ -1,9 +1,20 @@
 # Mini PCB čvorovi: Zigbee i RS-485
 
 Profesor traži dvije male ploče, jednu koja glumi **bežični** senzor (Zigbee), drugu **žični** (RS-485).
-Obje imaju isti princip: MCU + komunikacioni modul + senzori. Do oko **18. 1.** ploče treba nacrtati u
-KiCadu i profesoru poslati **Gerber fajlove i BOM**, jer se naručuju uz narudžbu za RE. Ovo je prijedlog
-koji se potvrđuje prije crtanja šeme.
+Obje imaju isti princip: MCU + komunikacioni modul + senzori. Ploče su nacrtane u KiCadu (v1.0, ERC i DRC
+bez grešaka); profesoru se do **15. 1.** (rezerva 18. 1.) šalju **Gerber fajlovi i BOM**, a naručuje ih on
+uz narudžbu za RE (može zamijeniti dio koji nije dostupan). Ploče još nisu proizvedene ni testirane.
+
+| | Čvor 1: Zigbee | Čvor 2: RS-485 |
+|---|---|---|
+| KiCad projekat | [`cvor-zigbee`](../comfort/hardware/cvor-zigbee/) | [`cvor-rs485`](../comfort/hardware/cvor-rs485/) |
+| Dokumentacija (PDF, pinovi i komponente) | `cvor-zigbee-dokumentacija.pdf` | `cvor-rs485-dokumentacija.pdf` |
+| Gerber paket | `cvor-zigbee-gerber-v1.0.zip` | `cvor-rs485-gerber-v1.0.zip` |
+| BOM (Mouser) | `cvor-zigbee/bom/` | `cvor-rs485/bom/` |
+| Popis veza (netlista) | [`cvorovi-netlist.md`](cvorovi-netlist.md) | [`cvorovi-netlist.md`](cvorovi-netlist.md) |
+| Dimenzije | 40 × 68 mm | 40 × 60 mm |
+
+Zajednički BOM za obje ploče je u [`comfort/hardware/bom/`](../comfort/hardware/bom/).
 
 ```mermaid
 flowchart LR
@@ -12,7 +23,7 @@ flowchart LR
     RS["RS485 2 click u socketu 2 (USART2)"]
   end
   subgraph N1["Čvor 1: Zigbee"]
-    M1["PIC24FJ64GA702"] --- ZR["E18 ruter"]
+    M1["PIC24FJ64GA702"] --- ZR["E18 adapter (mikroBUS slot, donja strana)"]
     M1 --- S1["mikroBUS slot: Temp&Hum 17 click (HS3001)"]
   end
   subgraph N2["Čvor 2: RS-485"]
@@ -45,9 +56,9 @@ U konfiguraciji isključiti JTAG (TCK i TDO dijele pinove 17 i 18 sa I2C1).
 ## Zajednički slot za senzor (mikroBUS)
 
 Oba čvora imaju isti **mikroBUS slot** (dva ženska zaglavlja 1×8, razmak 2,54 mm) u koji ide gotov click.
-Ploča "glumi senzor": MCU i komunikacija su na ploči, a sam senzor je click koji već imamo. Razmak između
-redova provjeri u mikroBUS specifikaciji i izmjeri na svojoj ploči ili adapteru. Raspored pinova utičnice:
-lijevo AN, RST, CS, SCK, MISO, MOSI, +3,3 V, GND; desno GND, +5 V, SDA, SCL, TX, RX, INT, PWM.
+Ploča "glumi senzor": MCU i komunikacija su na ploči, a sam senzor je click koji već imamo. Razmak između redova je 22,86 mm (kao na click boardu). Raspored pinova utičnice:
+lijevo odozgo AN, RST, CS, SCK, MISO, MOSI, +3,3 V, GND, a desno u istim redovima PWM, INT, RX, TX, SCL,
+SDA, +5 V, GND (red po red: AN-PWM, RST-INT, CS-RX, SCK-TX, MISO-SCL, MOSI-SDA, +3,3 V-+5 V, GND-GND).
 
 | mikroBUS | MCU pin | Napomena |
 |---|---|---|
@@ -57,24 +68,31 @@ lijevo AN, RST, CS, SCK, MISO, MOSI, +3,3 V, GND; desno GND, +5 V, SDA, SCL, TX,
 | AN | 23 (RB12, AN8) | analogni ulaz |
 | PWM | 24 (RB13, OCM1D) | izlaz MCCP1 |
 | +3,3 V, +5 V, GND | napajanje | 5 V samo ako ga ploča ima |
-| CS, SCK, MISO, MOSI, TX, RX | ne spajaju se | slobodno |
+| CS | 6 (RB2) | izlaz; rezerva za click kome je EN na CS (Motion click, vidi dolje) |
+| SCK, MISO, MOSI, TX, RX | ne spajaju se | slobodno |
 
 Napajanje clickova: Temp&Hum 17 radi na 3,3 ili 5 V (bira se jumperom VCC SEL na clicku), a Motion samo na
 3,3 V. MCU je na 3,3 V, pa oba clicka napajati sa 3,3 V, a VCC SEL na Temp&Hum 17 postaviti na 3,3 V.
 
-## Čvor 1: Zigbee (MCU + E18 + Temp&Hum 17 click)
+## Čvor 1: Zigbee (MCU + E18 adapter + Temp&Hum 17 click)
+
+Ploča ima **dva mikroBUS slota**. Na gornjoj strani je slot za senzor (Temp&Hum 17 click), a na donjoj
+strani slot za **E18 adapter** koji već imamo (isti kao u socketima 2 i 4 na STM32 ploči), pa E18 modul nije
+dio PCB-a. Adapter se utiče odozdo, a njegov široki dio (oko 46 mm) ostaje ispod ploče; ploču treba
+podići distancerima oko 12 mm ili više.
+
+Adapter koristi samo UART i napajanje (taster NWK_KEY i LED-ovi su na adapteru). Pinovi PIC-a:
 
 | Pin | Funkcija | Spaja se na |
 |---|---|---|
-| 16 | RB7 (RP7), U1TX | E18 pin 10 (P1.5) |
-| 15 | RB6 (RP6), U1RX | E18 pin 11 (P1.4) |
-| 21 | RB10 (RP10), izlaz | E18 pin 24 (RESET) |
-| 22 | RB11 (RP11), otvoreni kolektor | E18 pin 6 (NWK_KEY), uz taster na masu |
-| 17, 18, 23 do 26 | mikroBUS slot | vidi tabelu iznad |
+| 16 | RB7 (RP7), U1TX | J6.4 (TX), adapter dobija podatke |
+| 15 | RB6 (RP6), U1RX | J6.3 (RX), adapter šalje podatke |
+| 17, 18, 23 do 26, 6 | mikroBUS slot za senzor | vidi tabelu iznad |
 
-E18 pinovi 12 i 13 (RUN_LED, NWK_LED) idu na LED-ove sa otpornikom prema 3V3 (aktivni nisko). Priručnik
-označava smjer UART pinova nedosljedno, pa **prije crtanja provjeri multimetrom na postojećem adapteru**
-koji E18 pin prima TX, a koji daje RX. Pinovi 3 i 4 (DC, DD) su za CC Debugger; opcioni 4-pinski header.
+Napajanje adaptera: J5.7 (3V3), J6.7 (5V) i GND (J5.8, J6.8); oba napona su dostupna, a adapter uzima onaj
+koji koristi. E18 modul vuče do oko 168 mA pri slanju, što AP2112K (600 mA) podnosi. UART pinovi su
+remapabilni (PPS), pa se TX i RX mogu zamijeniti u firmveru bez izmjene ploče. Uparivanje je kao na STM32
+ploči (vidi `comfort/README.md`, odjeljak Zigbee).
 
 Click Temp&Hum 17 nosi HS3001 (I2C adresa 0x44), pa nema potrebe za lemljenjem 6-LGA kućišta.
 
@@ -92,10 +110,10 @@ Transiver: **SN65HVD72** (SOIC-8), 3,3 V, half-duplex, do 250 kbps. Pinovi: 1 R,
 | 17, 18, 23 do 26 | mikroBUS slot | vidi tabelu iznad; Motion click: izlaz na INT, uključivanje (EN) na RST |
 
 Motion click (MIKROE-1589: PIR500B + BISS0001) radi samo na 3,3 V, izlaz pokreta ide na INT, a RST uključuje
-i isključuje senzor. Dokumentacija na jednom mjestu navodi CS umjesto RST za EN; provjeri šemu svog clicka.
+i isključuje senzor. Dokumentacija na jednom mjestu navodi CS umjesto RST za EN, pa su na ploči spojeni i RST (RB15) i CS (RB2); provjeri šemu svog clicka i u firmveru koristi pravi pin.
 Ima i fotootpornik za noćni režim (jumper), pa poseban LDR na ploči nije potreban.
 
-A i B idu na vijčanu stezaljku (A, B, +5 V, GND), bez RJ45 priključka (da se ne utakne u switch).
+A i B idu na vijčanu stezaljku (A, B, +5 V, GND; Phoenix MPT 0,5/4-2,54, razmak 2,54 mm), bez RJ45 priključka (da se ne utakne u switch).
 Zatvarač 120 Ω između A i B preko jumpera (samo na krajevima sabirnice).
 
 Napajanje: 5 V i masa mogu ići istim Cat6 kablom (preostale parice), a na ploči LDO na 3,3 V.
@@ -104,7 +122,7 @@ Napajanje: 5 V i masa mogu ići istim Cat6 kablom (preostale parice), a na ploč
 
 Druga strana veze je STM32 ploča komfora; kad se podsistemi spoje, to je jedna zajednička ploča.
 
-- **Zigbee:** koordinator je postojeći E18 (zb2, socket 4). Čvor 1 koristi drugi E18 modul kao ruter, pa
+- **Zigbee:** koordinator je postojeći E18 (zb2, socket 4). Čvor 1 koristi drugi E18 (u adapteru) kao ruter, pa
   uparivanje radi isto kao danas (dugi pa kratki pritisak NWK_KEY).
 - **RS-485:** RS485 2 click (MIKROE-2700, MAX3471, 3,3 V) u mikroBUS socketu 2, USART2 (PD5/PD6). Socket 2
   se oslobađa kad Zigbee ruter (zb1) pređe na čvor 1. DE ide na CS, a RE na PWM pin socketa; te pinove
@@ -112,50 +130,51 @@ Druga strana veze je STM32 ploča komfora; kad se podsistemi spoje, to je jedna 
 
 ## Lista dijelova (po jednom čvoru)
 
+Konačan popis sa Mouser brojevima je u BOM fajlovima i u PDF dokumentaciji svake ploče.
+
 | Dio | Čvor 1 | Čvor 2 | Napomena |
 |---|---|---|---|
 | PIC24FJ64GA702-I/SO | 1 | 1 | SOIC-28, ručno lemljenje |
-| Keramički kondenzator 10 µF (VCAP, ulaz i izlaz LDO) | 3 | 3 | ≥ 16 V, ESR < 5 Ω |
-| Keramički kondenzator 100 nF | 4 | 4 | uz VDD i LDO |
+| AP2112K-3.3 (LDO 3,3 V, 600 mA) | 1 | 1 | E18 modul vuče do oko 168 mA pri slanju |
+| Keramički kondenzator 10 µF, 0805 | 3 | 3 | VCAP, ulaz i izlaz LDO |
+| Keramički kondenzator 100 nF, 0805 | 2 | 3 | uz VDD (čvor 2 i uz transiver) |
 | Otpornik 10 kΩ (MCLR) | 1 | 1 | |
-| LDO 3,3 V, ≥ 600 mA (npr. AP2112K-3.3) | 1 | 1 | E18-MS1PA1 vuče oko 140 mA pri 20 dBm; za PA2 provjeriti u priručniku |
+| Otpornik 330 Ω i LED (status) | 1 / 1 | 1 / 1 | pin 21 |
+| Otpornici 4,7 kΩ (I2C pull-up) | 2 | 2 | opciono (DNP), samo ako click nema svoje |
 | ICSP zaglavlje 1×5 | 1 | 1 | MCLR, 3V3, GND, PGD, PGC |
 | Zaglavlje debug UART 1×3 | 1 | 1 | TX, RX, GND (RA0 i RA1) |
-| mikroBUS utičnica (2 × ženska zaglavlja 1×8) | 1 | 1 | slot za click |
-| Otpornici 4,7 kΩ (I2C pull-up) | 2 | 2 | opciono, samo ako click nema svoje |
-| E18-MS1PA2-IPX + IPEX antena | 1 | 0 | imamo dva, jedan je koordinator |
-| Taster (NWK_KEY) i LED-ovi sa otpornicima | 1 / 3 | 0 / 1 | |
-| SN65HVD72D (SOIC-8) | 0 | 1 | |
-| Otpornik 120 Ω + jumper | 0 | 1 | zatvarač sabirnice |
-| Vijčana stezaljka 4 pina | 0 | 1 | A, B, +5 V, GND |
-| Zaglavlje napajanja 5 V | 1 | 0 | |
+| mikroBUS utičnica (2 × ženska zaglavlja 1×8) | 2 | 1 | čvor 1: senzor (gore) i adapter (dolje) |
+| Vijčana stezaljka Phoenix MPT 0,5/4-2,54 | 1 | 1 | čvor 1: +5 V i GND; čvor 2: A, B, +5 V, GND |
+| SN65HVD72 (SOIC-8) | 0 | 1 | nema na stanju na Mouseru, zamjena SN65HVD72D |
+| Otpornik 120 Ω + jumper (JP1) | 0 | 1 | zatvarač sabirnice |
+| Otpornik 100 kΩ (pull-down DE/RE) | 0 | 1 | da sabirnica bude u prijemu dok MCU ne postavi pin |
 
-Clickovi koji ulaze u slot (nisu dio PCB-a): Temp&Hum 17 click (MIKROE-4702, već imamo) i Motion click
-(MIKROE-1589; Anđela ga ima na svojoj ploči, za čvor 2 treba još jedan ili njen).
-Na gateway strani još: RS485 2 click (MIKROE-2700) i Cat6 kabl.
+Clickovi i moduli koji ulaze u slotove (nisu dio PCB-a): Temp&Hum 17 click (MIKROE-4702, već imamo), E18
+adapter (imamo dva, drugi je koordinator) i Motion click (MIKROE-1589; Anđela ga ima na svojoj ploči, za
+čvor 2 treba još jedan ili njen). Na gateway strani još: RS485 2 click (MIKROE-2700) i Cat6 kabl.
 
-## Rokovi (prijedlog)
+## Rokovi
 
-| Do | Šta |
-|---|---|
-| 28. 12. | potvrđeni pinovi i BOM; KiCad projekat sa footprintima (E18, SOIC-28, SOIC-8, mikroBUS) |
-| 4. 1. | šeme oba čvora, ERC bez grešaka |
-| 11. 1. | raspored obje ploče, DRC bez grešaka |
-| 14. 1. | pregled šema i rasporeda (kolege, profesor ako stigne) |
-| 15. 1. | Gerber fajlovi i BOM poslani profesoru |
-| 18. 1. | rezerva |
+| Do | Šta | Stanje |
+|---|---|---|
+| 24. 12. | šeme i rasporedi obje ploče, ERC i DRC bez grešaka | gotovo |
+| 24. 12. | Gerber paketi, BOM i PDF dokumentacija u repou | gotovo |
+| 14. 1. | pregled šema i rasporeda (kolege, profesor ako stigne) | otvoreno |
+| 15. 1. | Gerber fajlovi i BOM poslani profesoru | otvoreno |
+| 18. 1. | rezerva | |
 
-## Footprinti koji su potrebni u KiCadu
+## Biblioteke i footprinti
 
-PIC24FJ64GA702 u SOIC-28 (širina 7,5 mm), SN65HVD72 u SOIC-8, E18-MS1PA2-IPX (24 pina, razmak
-1,27 mm, crtež je u priručniku; vjerovatno nema u standardnoj biblioteci), zaglavlja 2,54 mm (ICSP,
-debug UART, mikroBUS slot), vijčana stezaljka 5,08 mm, otpornici i kondenzatori u 0603 ili 0805,
-LED-ovi i tasteri. Svaki dio u BOM-u treba imati tačan broj dijela proizvođača i dobavljača.
+PIC24FJ64GA702 u SOIC-28 (7,5 mm) nema u standardnoj biblioteci, pa je u repou:
+`comfort/hardware/lib/Microcontroller-PIC24FJ64GA702-I_SO/` (simbol, footprint `PIC`, 3D model); oba projekta ga
+koriste preko `fp-lib-table` sa relativnom putanjom. Ostalo je iz standardnih KiCad biblioteka: SOIC-8,
+SOT-23-5, 0805, zaglavlja 2,54 mm, utičnice `PinSocket_1x08` i stezaljka `TerminalBlock_Phoenix_MPT-0,5-4-2.54`.
+E18 modul nema footprint jer je na adapteru.
 
 ## Otvorena pitanja
 
 1. Čvor 1: ostaje li ventilator na PWM pinu slota (RB13) ili se ne koristi.
-2. Napajanje čvorova: 5 V adapter ili kroz Cat6 (čvor 2).
+2. Izvor 5 V za čvorove: obje ploče primaju 5 V na vijčanoj stezaljci; još se bira da li adapter ili, kod čvora 2, parice Cat6 kabla.
 3. Alat za firmver (MPLAB X sa XC16 ili mikroC) i ko ga piše.
 4. Motion click za čvor 2: nabaviti još jedan ili posuditi od energije.
 5. Protokol RS-485 okvira (adresa, tip, podaci, CRC); radi se paralelno sa pločom.
