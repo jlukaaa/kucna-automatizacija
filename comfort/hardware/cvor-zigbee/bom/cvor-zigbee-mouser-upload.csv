@@ -1,0 +1,12 @@
+Manufacturer Part Number,Manufacturer,Quantity,Customer Part Number,Description
+PIC24FJ64GA702-I/SO,Microchip,2,IC1 MCU,"MCU PIC24FJ64GA702 SOIC-28 (siroki, 7,5 mm)"
+AP2112K-3.3TRG1,Diodes Incorporated,2,U1 LDO,"LDO 3,3 V 600 mA SOT-25"
+RC0805FR-0710KL,Yageo,10,R1 10k,Otpornik 10k 1% 0805
+RC0805FR-07330RL,Yageo,10,R4 330R,Otpornik 330R 1% 0805
+RC0805FR-074K7L,Yageo,10,R5 R6 4k7 (DNP),"Otpornik 4,7k 1% 0805"
+C0805C104K5RACTU,KEMET,10,C4 C5 100nF,Kondenzator 100nF X7R 50V 0805
+CL21A106KAYNNNE,Samsung,10,C1 C2 C3 10uF,Kondenzator 10uF X5R 25V 0805
+LTST-C171KRKT,Lite-On,5,D1 LED,LED crvena 0805
+61304011121,Wurth Elektronik,1,J1 J2 ICSP debug,Letvica muska 1x40 2.54mm
+61300811821,Wurth Elektronik,8,J3 J4 J5 J6 mikroBUS,Letvica zenska 1x8 2.54mm (uticnica za click)
+1725672,Phoenix Contact,2,J7,"Stezaljka MPT 0,5/4-2,54 (4 pola, 2,54 mm, horizontalna)"
