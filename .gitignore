@@ -29,3 +29,5 @@ secrets.yaml
 *.kicad_prl
 fp-info-cache
 *.lck
+
+.history/
