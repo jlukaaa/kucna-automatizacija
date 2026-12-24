@@ -56,7 +56,7 @@ Odbacena varijanta: zadrzati `<ns>/status` po podsistemu. Jedan klijent ne moze 
 Prijelaz (jedan PR, jer promjena mora biti atomarna):
 
 1. `mqtt_app.c`: `client_id`, LWT i `online` na jednom mjestu (konstante na vrhu fajla).
-2. `avty_t` u svim discovery makroima (sada 13 pojavljivanja u `comfort/` i `energy/`); modul energija prestaje objavljivati `energija/status`. Poruke postaju 2 B kraće (`kuca/status` umjesto `komfor/status`), pa stanu u bafer.
+2. `avty_t` u svim discovery makroima (vidi `grep avty_t firmware/App`, u `comfort/` i `energy/`); modul energija prestaje objavljivati `energija/status`. Poruke postaju 2 B kraće (`kuca/status` umjesto `komfor/status`), pa stanu u bafer.
 3. `tests/py/contract.py` i fixture: pravilo `avty_t == <ns>/status` postaje `avty_t == kuca/status`; test jedinstvenosti `client_id` ostaje.
 4. Ovaj ugovor: pravila 1 i 2 i tabela *Namespace-ovi* (kolona *Status topic*).
 5. Poslije spajanja svi povuku `dev` i flashuju; stare retained statuse treba obrisati da ne ostanu u brokeru:
@@ -72,7 +72,7 @@ Sigurnost od pocetka koristi `kuca/status`, pa nema sta da se mijenja kad njen m
 Provjereno u `mqtt_app.c`; svaki modul ih mora postovati.
 
 - **Izlazni bafer je 256 B:** topic + payload jedne discovery poruke mora stati u oko 240 B (ventilator je trenutno na 239 B). Duze se ne objavljuje.
-- **Redoslijed poslije spajanja:** prvo sve pretplate, pa sve discovery poruke, **jedna na 300 ms**, i tek onda `on_ready` svakog modula. Danas je to 9 pretplata + 13 discovery poruka, tj. oko 6,6 s do spremnosti; svaki novi entitet ili pretplata dodaje 0,3 s.
+- **Redoslijed poslije spajanja:** prvo sve pretplate, pa sve discovery poruke, **jedna na 300 ms**, i tek onda `on_ready` svakog modula. Vrijeme do spremnosti je (broj pretplata + broj discovery poruka svih modula) × 0,3 s, a brojevi se čitaju iz nizova `subscriptions` i `discovery` u modulima; svaki novi entitet ili pretplata dodaje 0,3 s.
 - **Jedna objava po prolazu petlje:** `mqtt_app_publish` vraca 0 kad nije spojeno ili nema mjesta u baferu. Modul tada pokusava u sljedecem prolazu, a ne u petlji.
 - **Dolazne poruke:** topic mora biti kraci od 64 B, a payload se ne slaze iz fragmenata (komande su `ON`/`OFF`, postotak, kratak tekst). `on_message` modula se zove redom dok jedan ne vrati 1, pa modul vraca 1 **samo za svoje topice** i 0 za sve ostalo.
 - **`on_ready`:** zove se poslije svake ponovne konekcije za sve module; tu se objavljuje pocetno stanje.
