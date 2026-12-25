@@ -3537,6 +3537,12 @@
 		(uuid "0415667c-63e2-4d8f-a0bc-9334b0d72c0f")
 	)
 	(junction
+		(at 275.59 92.71)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "070ebafb-2a7c-42fc-bbc7-6398db6137ce")
+	)
+	(junction
 		(at 279.4 66.04)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -3555,6 +3561,12 @@
 		(uuid "282b0620-6d1d-4a8d-a60a-7c8663104bf7")
 	)
 	(junction
+		(at 257.81 92.71)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "29254d4a-9b93-41ea-b5c5-62896862cd86")
+	)
+	(junction
 		(at 55.88 132.08)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -3565,6 +3577,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "46168ed1-8747-45ce-b1c7-1ec9c5ce5807")
+	)
+	(junction
+		(at 257.81 68.58)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "509116a5-0300-40b9-92f3-95a80e1b90c2")
 	)
 	(junction
 		(at 177.8 53.34)
@@ -3625,6 +3643,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "8d502159-050f-4bf4-9ca3-d41a436dde87")
+	)
+	(junction
+		(at 279.4 68.58)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "92da4fe7-ab89-4cad-b84e-73774d1674b5")
 	)
 	(junction
 		(at 256.54 55.88)
@@ -3854,16 +3878,6 @@
 	)
 	(wire
 		(pts
-			(xy 260.35 68.58) (xy 256.54 68.58)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "13087322-0e3f-40ea-b623-d608e95545a8")
-	)
-	(wire
-		(pts
 			(xy 243.84 92.71) (xy 243.84 97.79)
 		)
 		(stroke
@@ -3874,7 +3888,7 @@
 	)
 	(wire
 		(pts
-			(xy 279.4 66.04) (xy 279.4 71.12)
+			(xy 279.4 66.04) (xy 279.4 68.58)
 		)
 		(stroke
 			(width 0)
@@ -3934,6 +3948,26 @@
 	)
 	(wire
 		(pts
+			(xy 275.59 77.47) (xy 275.59 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1e57e9d1-9fce-4474-b7f1-f423363af2fb")
+	)
+	(wire
+		(pts
+			(xy 257.81 68.58) (xy 260.35 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1f16869b-cfab-4c33-8ff4-eee429c3d213")
+	)
+	(wire
+		(pts
 			(xy 129.54 158.75) (xy 129.54 160.02)
 		)
 		(stroke
@@ -3971,6 +4005,16 @@
 			(type default)
 		)
 		(uuid "26fa533d-ed5a-4b8a-9dd1-ec6d1e956c31")
+	)
+	(wire
+		(pts
+			(xy 257.81 86.36) (xy 257.81 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "29dade3e-b54a-4485-9147-1c87f138da35")
 	)
 	(wire
 		(pts
@@ -4144,7 +4188,7 @@
 	)
 	(wire
 		(pts
-			(xy 267.97 92.71) (xy 251.46 92.71)
+			(xy 251.46 92.71) (xy 257.81 92.71)
 		)
 		(stroke
 			(width 0)
@@ -4274,6 +4318,16 @@
 	)
 	(wire
 		(pts
+			(xy 275.59 85.09) (xy 275.59 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5b543657-37e7-4088-9c65-3ecfa0e63291")
+	)
+	(wire
+		(pts
 			(xy 279.4 92.71) (xy 279.4 78.74)
 		)
 		(stroke
@@ -4391,6 +4445,16 @@
 			(type default)
 		)
 		(uuid "6d5e6eed-7b2f-4923-b275-cf010bc48754")
+	)
+	(wire
+		(pts
+			(xy 257.81 92.71) (xy 267.97 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7238c4c2-1f55-4c09-8726-ec60159432d7")
 	)
 	(wire
 		(pts
@@ -4584,6 +4648,16 @@
 	)
 	(wire
 		(pts
+			(xy 256.54 68.58) (xy 257.81 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8a97a9f2-9d19-4a0f-b870-add087518a36")
+	)
+	(wire
+		(pts
 			(xy 210.82 124.46) (xy 210.82 132.08)
 		)
 		(stroke
@@ -4684,6 +4758,16 @@
 	)
 	(wire
 		(pts
+			(xy 279.4 68.58) (xy 279.4 71.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a29f7ae1-cdfe-4eeb-beae-b2cc0c650850")
+	)
+	(wire
+		(pts
 			(xy 158.75 68.58) (xy 158.75 71.12)
 		)
 		(stroke
@@ -4701,6 +4785,16 @@
 			(type default)
 		)
 		(uuid "a4570eb0-e5e7-469e-8754-b8757576bd58")
+	)
+	(wire
+		(pts
+			(xy 275.59 68.58) (xy 279.4 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a6386771-ffb5-4b05-aa1e-e85f1b076a3c")
 	)
 	(wire
 		(pts
@@ -4841,6 +4935,16 @@
 			(type default)
 		)
 		(uuid "bbc52b6d-d3e9-496c-a710-e7f93df60964")
+	)
+	(wire
+		(pts
+			(xy 257.81 78.74) (xy 257.81 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bca7dcb3-d5c9-4c66-8cb3-11a9a76d0664")
 	)
 	(wire
 		(pts
@@ -5094,7 +5198,7 @@
 	)
 	(wire
 		(pts
-			(xy 267.97 92.71) (xy 279.4 92.71)
+			(xy 267.97 92.71) (xy 275.59 92.71)
 		)
 		(stroke
 			(width 0)
@@ -5201,6 +5305,16 @@
 			(type default)
 		)
 		(uuid "f033b050-7f0d-4d2e-b013-879b58a7f338")
+	)
+	(wire
+		(pts
+			(xy 275.59 92.71) (xy 279.4 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f175ef64-2469-4917-a829-43d23a3b91a6")
 	)
 	(wire
 		(pts
@@ -8463,6 +8577,88 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:C")
+		(at 275.59 81.28 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "d41bed87-3ed5-43d6-aec1-8444ff12f540")
+		(property "Reference" "C8"
+			(at 279.4 80.0099 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 279.4 82.5499 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 276.5552 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 275.59 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 275.59 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "fbb61581-999c-479e-a440-cb619c611111")
+		)
+		(pin "2"
+			(uuid "47495e0e-e122-402e-a36f-a767d25a62dd")
+		)
+		(instances
+			(project "cvor-rs485"
+				(path "/2b7ecc3c-280d-4937-a7b7-9e11c04f8c52"
+					(reference "C8")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:R")
 		(at 223.52 135.89 180)
 		(unit 1)
@@ -8773,6 +8969,88 @@
 			(project "cvor-rs485"
 				(path "/2b7ecc3c-280d-4937-a7b7-9e11c04f8c52"
 					(reference "#PWR08")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 257.81 82.55 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "eee9cd4b-0e9a-4a63-ae0c-846c58ca477a")
+		(property "Reference" "C7"
+			(at 261.62 81.2799 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 261.62 83.8199 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 258.7752 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 257.81 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 257.81 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "10da0170-5564-405a-b2e3-d9bdad7df32e")
+		)
+		(pin "2"
+			(uuid "0beb26be-ede5-4c7f-8022-5ee9313c6081")
+		)
+		(instances
+			(project "cvor-rs485"
+				(path "/2b7ecc3c-280d-4937-a7b7-9e11c04f8c52"
+					(reference "C7")
 					(unit 1)
 				)
 			)
