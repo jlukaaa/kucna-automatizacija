@@ -7,10 +7,10 @@ RC0805FR-07100KL,Yageo,10,R2 100k,Otpornik 100k 1% 0805
 RC0805FR-07120RL,Yageo,10,R3 120R,Otpornik 120R 1% 0805
 RC0805FR-07330RL,Yageo,10,R4 330R,Otpornik 330R 1% 0805
 RC0805FR-074K7L,Yageo,10,R5 R6 4k7 (DNP),"Otpornik 4,7k 1% 0805"
-C0805C104K5RACTU,KEMET,10,C4 C5 C6 100nF,Kondenzator 100nF X7R 50V 0805
+C0805C104K5RACTU,KEMET,10,C4 C5 C6 C7 C8 100nF,Kondenzator 100nF X7R 50V 0805
 CL21A106KAYNNNE,Samsung,10,C1 C2 C3 10uF,Kondenzator 10uF X5R 25V 0805
 LTST-C171KRKT,Lite-On,5,D1 LED,LED crvena 0805
 61304011121,Wurth Elektronik,1,J1 J2 JP1,Letvica muska 1x40 2.54mm
 60900213421,Wurth Elektronik,2,JP1 kapica,Jumper kapica 2.54mm
-61300811821,Wurth Elektronik,6,J3 J4 mikroBUS,Letvica zenska 1x8 2.54mm (utičnica za click)
+61300811821,Wurth Elektronik,6,J3 J4 mikroBUS,Letvica zenska 1x8 2.54mm (uticnica za click)
 1725672,Phoenix Contact,2,J5,"Stezaljka MPT 0,5/4-2,54 (4 pola, 2,54 mm, horizontalna)"
