@@ -45,6 +45,19 @@ Status: `u upotrebi` (u `.ioc`), `predlozeno` (jos nije u `.ioc`, treba potvrdit
 | `PD7` | RELAY2 (GPIO izlaz) | energija | u upotrebi | Relay 3 click, relej 2, mikroBUS socket 5 CS (#56) |
 | `PD2` | PIR_OUT (GPIO ulaz) | energija | u upotrebi | Motion click izlaz, mikroBUS socket 3 INT (#57) |
 | `PB4` | PIR_EN (GPIO izlaz) | energija | u upotrebi | Motion click EN, mikroBUS socket 3 CS; slobodan jer se programira preko SWD (#57) |
+| `PG0` | TFT D0 (GPIO izlaz/ulaz) | komfor | predlozeno | EasyTFT (ILI9341, 8080) spojen zicama na J2 konektor Fusion v8, probni drajver `App/comfort/tft.c`, `docs/tft-easytft.md` |
+| `PG1` | TFT D1 (GPIO izlaz/ulaz) | komfor | predlozeno | EasyTFT (ILI9341, 8080) spojen zicama na J2 konektor Fusion v8, probni drajver `App/comfort/tft.c`, `docs/tft-easytft.md` |
+| `PG2` | TFT D2 (GPIO izlaz/ulaz) | komfor | predlozeno | EasyTFT (ILI9341, 8080) spojen zicama na J2 konektor Fusion v8, probni drajver `App/comfort/tft.c`, `docs/tft-easytft.md` |
+| `PG3` | TFT D3 (GPIO izlaz/ulaz) | komfor | predlozeno | EasyTFT (ILI9341, 8080) spojen zicama na J2 konektor Fusion v8, probni drajver `App/comfort/tft.c`, `docs/tft-easytft.md` |
+| `PG4` | TFT D4 (GPIO izlaz/ulaz) | komfor | predlozeno | EasyTFT (ILI9341, 8080) spojen zicama na J2 konektor Fusion v8, probni drajver `App/comfort/tft.c`, `docs/tft-easytft.md` |
+| `PG5` | TFT D5 (GPIO izlaz/ulaz) | komfor | predlozeno | EasyTFT (ILI9341, 8080) spojen zicama na J2 konektor Fusion v8, probni drajver `App/comfort/tft.c`, `docs/tft-easytft.md` |
+| `PG6` | TFT D6 (GPIO izlaz/ulaz) | komfor | predlozeno | EasyTFT (ILI9341, 8080) spojen zicama na J2 konektor Fusion v8, probni drajver `App/comfort/tft.c`, `docs/tft-easytft.md` |
+| `PG7` | TFT D7 (GPIO izlaz/ulaz) | komfor | predlozeno | EasyTFT (ILI9341, 8080) spojen zicama na J2 konektor Fusion v8, probni drajver `App/comfort/tft.c`, `docs/tft-easytft.md` |
+| `PF11` | TFT RST (GPIO izlaz) | komfor | predlozeno | vidi `PG0` |
+| `PF12` | TFT CS (GPIO izlaz) | komfor | predlozeno | vidi `PG0` |
+| `PF13` | TFT D/C (RS) (GPIO izlaz) | komfor | predlozeno | vidi `PG0` |
+| `PF14` | TFT RD (GPIO izlaz) | komfor | predlozeno | vidi `PG0` |
+| `PF15` | TFT WR (GPIO izlaz) | komfor | predlozeno | vidi `PG0` |
 
 Sigurnost i energija: dopisati redove ovdje (isti format: pin, funkcija, podsistem, status,
 napomena), prije nego pin dodaju u CubeMX.

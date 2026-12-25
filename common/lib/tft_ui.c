@@ -1,0 +1,229 @@
+#include "tft_ui.h"
+
+#include <string.h>
+
+/* Font 5x7, ASCII 0x20..0x5A (razmak do Z). Svaki bajt je jedna kolona, najnizi bit je gornji red. */
+static const uint8_t font5x7[59][5] = {
+  {0x00, 0x00, 0x00, 0x00, 0x00}, {0x00, 0x00, 0x5F, 0x00, 0x00}, {0x00, 0x07, 0x00, 0x07, 0x00}, {0x14, 0x7F, 0x14, 0x7F, 0x14},
+  {0x24, 0x2A, 0x7F, 0x2A, 0x12}, {0x23, 0x13, 0x08, 0x64, 0x62}, {0x36, 0x49, 0x56, 0x20, 0x50}, {0x00, 0x08, 0x07, 0x03, 0x00},
+  {0x00, 0x1C, 0x22, 0x41, 0x00}, {0x00, 0x41, 0x22, 0x1C, 0x00}, {0x2A, 0x1C, 0x7F, 0x1C, 0x2A}, {0x08, 0x08, 0x3E, 0x08, 0x08},
+  {0x00, 0x80, 0x70, 0x30, 0x00}, {0x08, 0x08, 0x08, 0x08, 0x08}, {0x00, 0x00, 0x60, 0x60, 0x00}, {0x20, 0x10, 0x08, 0x04, 0x02},
+  {0x3E, 0x51, 0x49, 0x45, 0x3E}, {0x00, 0x42, 0x7F, 0x40, 0x00}, {0x72, 0x49, 0x49, 0x49, 0x46}, {0x21, 0x41, 0x49, 0x4D, 0x33},
+  {0x18, 0x14, 0x12, 0x7F, 0x10}, {0x27, 0x45, 0x45, 0x45, 0x39}, {0x3C, 0x4A, 0x49, 0x49, 0x31}, {0x41, 0x21, 0x11, 0x09, 0x07},
+  {0x36, 0x49, 0x49, 0x49, 0x36}, {0x46, 0x49, 0x49, 0x29, 0x1E}, {0x00, 0x00, 0x14, 0x00, 0x00}, {0x00, 0x40, 0x34, 0x00, 0x00},
+  {0x00, 0x08, 0x14, 0x22, 0x41}, {0x14, 0x14, 0x14, 0x14, 0x14}, {0x00, 0x41, 0x22, 0x14, 0x08}, {0x02, 0x01, 0x59, 0x09, 0x06},
+  {0x3E, 0x41, 0x5D, 0x59, 0x4E}, {0x7C, 0x12, 0x11, 0x12, 0x7C}, {0x7F, 0x49, 0x49, 0x49, 0x36}, {0x3E, 0x41, 0x41, 0x41, 0x22},
+  {0x7F, 0x41, 0x41, 0x41, 0x3E}, {0x7F, 0x49, 0x49, 0x49, 0x41}, {0x7F, 0x09, 0x09, 0x09, 0x01}, {0x3E, 0x41, 0x41, 0x51, 0x73},
+  {0x7F, 0x08, 0x08, 0x08, 0x7F}, {0x00, 0x41, 0x7F, 0x41, 0x00}, {0x20, 0x40, 0x41, 0x3F, 0x01}, {0x7F, 0x08, 0x14, 0x22, 0x41},
+  {0x7F, 0x40, 0x40, 0x40, 0x40}, {0x7F, 0x02, 0x1C, 0x02, 0x7F}, {0x7F, 0x04, 0x08, 0x10, 0x7F}, {0x3E, 0x41, 0x41, 0x41, 0x3E},
+  {0x7F, 0x09, 0x09, 0x09, 0x06}, {0x3E, 0x41, 0x51, 0x21, 0x5E}, {0x7F, 0x09, 0x19, 0x29, 0x46}, {0x26, 0x49, 0x49, 0x49, 0x32},
+  {0x03, 0x01, 0x7F, 0x01, 0x03}, {0x3F, 0x40, 0x40, 0x40, 0x3F}, {0x1F, 0x20, 0x40, 0x20, 0x1F}, {0x3F, 0x40, 0x38, 0x40, 0x3F},
+  {0x63, 0x14, 0x08, 0x14, 0x63}, {0x03, 0x04, 0x78, 0x04, 0x03}, {0x61, 0x59, 0x49, 0x4D, 0x43}
+};
+
+#define CELL_W 6u /* 5 kolona glifa + 1 prazna */
+#define CELL_H 7u
+
+#define COL_SCREEN 0x0000u
+#define COL_HEADER 0x0210u
+#define COL_TILE 0x10A2u
+#define COL_LABEL 0xAD55u
+#define COL_WHITE 0xFFFFu
+#define COL_DIM 0x6B4Du
+
+#define HEADER_H 28u
+#define TILE_W 151u
+#define TILE_H 63u
+#define TILE_X0 6u
+#define TILE_Y0 34u
+#define TILE_GAP 6u
+
+enum { T_TEMP, T_HUM, T_LUX, T_FAN, T_DALI, T_MQTT, T_COUNT };
+
+typedef struct {
+  const char *label;
+  const char *unit;
+  uint16_t accent;
+} tile_def_t;
+
+static const tile_def_t tiles[T_COUNT] = {
+    {"TEMP", "C", 0xFC60u},       {"VLAZNOST", "%", 0x5D9Fu}, {"SVJETLO", "LX", 0xFFE0u},
+    {"VENTIL", "%", 0x07E0u}, {"DALI", "%", 0xFDA0u},     {"MQTT", "", 0x07E0u},
+};
+
+#define VAL_CHARS 5u /* najvise 5 znakova u vrijednosti (npr. "65535") */
+#define VAL_SCALE 4u
+#define LABEL_SCALE 2u
+
+static char cache_val[T_COUNT][VAL_CHARS + 1];
+static uint16_t cache_col[T_COUNT];
+static char cache_clock[9];
+static uint8_t drawn;
+
+static uint16_t tile_x(unsigned i) { return (uint16_t)(TILE_X0 + (i % 2u) * (TILE_W + TILE_GAP)); }
+static uint16_t tile_y(unsigned i) { return (uint16_t)(TILE_Y0 + (i / 2u) * (TILE_H + TILE_GAP)); }
+
+static void draw_char(uint16_t x, uint16_t y, char ch, uint8_t s, uint16_t fg, uint16_t bg) {
+  if (ch >= 'a' && ch <= 'z') {
+    ch = (char)(ch - 32);
+  }
+  if (ch < 0x20 || ch > 0x5A) {
+    ch = '?';
+  }
+  const uint8_t *g = font5x7[ch - 0x20];
+  tft_hw_window(x, y, (uint16_t)(x + CELL_W * s - 1u), (uint16_t)(y + CELL_H * s - 1u));
+  for (unsigned r = 0; r < CELL_H; r++) {
+    for (unsigned sy = 0; sy < s; sy++) {
+      for (unsigned c = 0; c < CELL_W; c++) {
+        uint16_t col = (c < 5u && ((g[c] >> r) & 1u)) ? fg : bg;
+        for (unsigned sx = 0; sx < s; sx++) {
+          tft_hw_pixel(col);
+        }
+      }
+    }
+  }
+}
+
+/* Crta tekst, pa ga dopuni razmacima do `width` znakova (da prebrise staru vrijednost). */
+static void draw_text(uint16_t x, uint16_t y, const char *t, uint8_t s, uint16_t fg, uint16_t bg, unsigned width) {
+  unsigned n = 0;
+  for (; t[n] && n < width; n++) {
+    draw_char((uint16_t)(x + n * CELL_W * s), y, t[n], s, fg, bg);
+  }
+  for (; n < width; n++) {
+    draw_char((uint16_t)(x + n * CELL_W * s), y, ' ', s, fg, bg);
+  }
+}
+
+static unsigned text_len(const char *t) { return (unsigned)strlen(t); }
+
+int ui_fmt_int(char *buf, int32_t v) {
+  char tmp[12];
+  unsigned n = 0, o = 0;
+  uint32_t a = (v < 0) ? (uint32_t)0 - (uint32_t)v : (uint32_t)v;
+  do {
+    tmp[n++] = (char)('0' + a % 10u);
+    a /= 10u;
+  } while (a);
+  if (v < 0) {
+    buf[o++] = '-';
+  }
+  while (n) {
+    buf[o++] = tmp[--n];
+  }
+  buf[o] = 0;
+  return (int)o;
+}
+
+int ui_fmt_tenths(char *buf, int32_t milli) {
+  int32_t t = (milli >= 0) ? (milli + 50) / 100 : -((-milli + 50) / 100);
+  unsigned o = 0;
+  uint32_t a = (uint32_t)(t < 0 ? -t : t);
+  if (t < 0) {
+    buf[o++] = '-';
+  }
+  o += (unsigned)ui_fmt_int(buf + o, (int32_t)(a / 10u));
+  buf[o++] = '.';
+  buf[o++] = (char)('0' + a % 10u);
+  buf[o] = 0;
+  return (int)o;
+}
+
+int ui_fmt_clock(char *buf, uint32_t secs) {
+  uint32_t h = secs / 3600u, m = (secs / 60u) % 60u, s = secs % 60u;
+  if (h > 99u) {
+    h = 99u;
+    m = 59u;
+    s = 59u;
+  }
+  buf[0] = (char)('0' + h / 10u);
+  buf[1] = (char)('0' + h % 10u);
+  buf[2] = ':';
+  buf[3] = (char)('0' + m / 10u);
+  buf[4] = (char)('0' + m % 10u);
+  buf[5] = ':';
+  buf[6] = (char)('0' + s / 10u);
+  buf[7] = (char)('0' + s % 10u);
+  buf[8] = 0;
+  return 8;
+}
+
+void ui_invalidate(void) { drawn = 0; }
+
+static void draw_static(void) {
+  tft_hw_fill(0, 0, UI_WIDTH, UI_HEIGHT, COL_SCREEN);
+  tft_hw_fill(0, 0, UI_WIDTH, HEADER_H, COL_HEADER);
+  draw_text(8, 3, "KOMFOR", 3, COL_WHITE, COL_HEADER, 6);
+  for (unsigned i = 0; i < T_COUNT; i++) {
+    uint16_t x = tile_x(i), y = tile_y(i);
+    tft_hw_fill(x, y, TILE_W, TILE_H, COL_TILE);
+    draw_text((uint16_t)(x + 8u), (uint16_t)(y + 6u), tiles[i].label, LABEL_SCALE, COL_LABEL, COL_TILE, text_len(tiles[i].label));
+    unsigned ul = text_len(tiles[i].unit);
+    if (ul) {
+      draw_text((uint16_t)(x + TILE_W - 8u - ul * CELL_W * LABEL_SCALE), (uint16_t)(y + 6u), tiles[i].unit, LABEL_SCALE, COL_LABEL, COL_TILE, ul);
+    }
+    cache_val[i][0] = '\1'; /* nijedna vrijednost se ne poklapa, pa ce se iscrtati */
+  }
+  cache_clock[0] = '\1';
+}
+
+static void show_value(unsigned i, const char *val, uint16_t col) {
+  if (cache_col[i] == col && strcmp(cache_val[i], val) == 0 && cache_val[i][0] != '\1') {
+    return;
+  }
+  strncpy(cache_val[i], val, VAL_CHARS);
+  cache_val[i][VAL_CHARS] = 0;
+  cache_col[i] = col;
+  draw_text((uint16_t)(tile_x(i) + 8u), (uint16_t)(tile_y(i) + 26u), cache_val[i], VAL_SCALE, col, COL_TILE, VAL_CHARS);
+}
+
+static void value_pct(unsigned i, uint8_t pct) {
+  char b[VAL_CHARS + 1];
+  if (pct == 0) {
+    show_value(i, "OFF", COL_DIM);
+  } else {
+    ui_fmt_int(b, pct > 100 ? 100 : pct);
+    show_value(i, b, tiles[i].accent);
+  }
+}
+
+void ui_update(const ui_view_t *v) {
+  char b[12];
+  if (!drawn) {
+    draw_static();
+    drawn = 1;
+  }
+
+  ui_fmt_clock(b, v->uptime_s);
+  if (strcmp(cache_clock, b) != 0) {
+    strcpy(cache_clock, b);
+    draw_text((uint16_t)(UI_WIDTH - 8u - 8u * CELL_W * 2u), 7, b, 2, COL_WHITE, COL_HEADER, 8);
+  }
+
+  if (v->temp_ok) {
+    ui_fmt_tenths(b, v->temp_mC);
+    show_value(T_TEMP, b, tiles[T_TEMP].accent);
+  } else {
+    show_value(T_TEMP, "--", COL_DIM);
+  }
+
+  if (v->hum_ok) {
+    uint32_t rh = (v->rh_milli + 500u) / 1000u;
+    ui_fmt_int(b, (int32_t)(rh > 100u ? 100u : rh));
+    show_value(T_HUM, b, tiles[T_HUM].accent);
+  } else {
+    show_value(T_HUM, "--", COL_DIM);
+  }
+
+  if (v->lux_ok) {
+    int32_t lx = (v->lux_milli < 0) ? 0 : (v->lux_milli + 500) / 1000;
+    ui_fmt_int(b, lx > 99999 ? 99999 : lx);
+    show_value(T_LUX, b, tiles[T_LUX].accent);
+  } else {
+    show_value(T_LUX, "--", COL_DIM);
+  }
+
+  value_pct(T_FAN, v->fan_pct);
+  value_pct(T_DALI, v->dali_pct);
+  show_value(T_MQTT, v->mqtt_ok ? "OK" : "--", v->mqtt_ok ? 0x07E0u : 0xF800u);
+}
