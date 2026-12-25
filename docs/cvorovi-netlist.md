@@ -1,6 +1,6 @@
 # Mini PCB čvorovi: popis veza (netlista)
 
-Popis veza **prema konačnim šemama** (v1.0) iz `comfort/hardware/cvor-rs485/` i `comfort/hardware/cvor-zigbee/`.
+Popis veza **prema konačnim šemama** (v1.1) iz `comfort/hardware/cvor-rs485/` i `comfort/hardware/cvor-zigbee/`.
 Oznake dijelova su iste kao u KiCadu i na pločama. Pinovi PIC24FJ64GA702 su za kućište SOIC-28. Plan i obrazloženje
 pinova su u [`cvorovi-pcb.md`](cvorovi-pcb.md), a pregled po konektorima i komponentama u PDF dokumentaciji
 svake ploče. Svi pinovi koji nisu navedeni su nespojeni (NC).
@@ -15,13 +15,13 @@ Oznake: IC1 PIC24FJ64GA702-I/SO, U1 AP2112K-3.3 (SOT-23-5: 1 VIN, 2 GND, 3 EN, 4
 (1 R, 2 RE, 3 DE, 4 D, 5 GND, 6 A, 7 B, 8 VCC), J1 ICSP 1×5 (1 MCLR, 2 3V3, 3 GND, 4 PGD, 5 PGC), J2 debug UART
 1×3 (1 TX, 2 RX, 3 GND), J3 i J4 mikroBUS (lijevi i desni red), J5 stezaljka 4 pina (1 A, 2 B, 3 +5 V, 4 GND), JP1
 jumper (terminator), R1 10 kΩ (MCLR), R2 100 kΩ (pull-down DE/RE), R3 120 Ω, R4 330 Ω, R5 i R6 4,7 kΩ (I2C, DNP),
-C1 do C3 10 µF, C4 do C6 100 nF, D1 LED.
+C1 do C3 10 µF, C4 do C8 100 nF, D1 LED.
 
 | Mreža | Pinovi |
 |---|---|
-| +5V | U1.1, U1.3, J4.7, J5.3, C1.1 |
-| +3V3 | IC1.13, IC1.28, U1.5, U2.8, J1.2, J3.7, R1.1, R5.2, R6.2, C2.1, C4.1, C5.1, C6.1 |
-| GND | IC1.8, IC1.19, IC1.27, U1.2, U2.5, J1.3, J2.3, J3.8, J4.8, J5.4, R2.2, C1.2, C2.2, C3.2, C4.2, C5.2, C6.2, D1.1 |
+| +5V | U1.1, U1.3, J4.7, J5.3, C1.1, C7.1 |
+| +3V3 | IC1.13, IC1.28, U1.5, U2.8, J1.2, J3.7, R1.1, R5.2, R6.2, C2.1, C4.1, C5.1, C6.1, C8.1 |
+| GND | IC1.8, IC1.19, IC1.27, U1.2, U2.5, J1.3, J2.3, J3.8, J4.8, J5.4, R2.2, C1.2, C2.2, C3.2, C4.2, C5.2, C6.2, C7.2, C8.2, D1.1 |
 | MCLR | IC1.1, J1.1, R1.2 |
 | ICSP_PGD | IC1.4, J1.4 |
 | ICSP_PGC | IC1.5, J1.5 |
@@ -53,13 +53,13 @@ se uključuje jumperom JP1 samo na ploči na kraju sabirnice.
 
 Oznake: IC1, U1, J1 i J2 kao gore, J3 i J4 mikroBUS za **senzor** (gornja strana), J5 i J6 mikroBUS za **E18 adapter**
 (donja strana, pin 1 je prema donjoj ivici ploče), J7 stezaljka 4 pina (3 +5 V, 4 GND), R1 10 kΩ, R4 330 Ω, R5 i R6
-4,7 kΩ (DNP), C1 do C3 10 µF, C4 i C5 100 nF, D1 LED. E18 modul nije na ploči, nego na adapteru.
+4,7 kΩ (DNP), C1 do C3 10 µF, C4 do C7 100 nF, C8 100 µF (elektrolitski, THT, + pin je pin 1), D1 LED. E18 modul nije na ploči, nego na adapteru.
 
 | Mreža | Pinovi |
 |---|---|
-| +5V | U1.1, U1.3, J4.7, J6.7, J7.3, C1.1 |
-| +3V3 | IC1.13, IC1.28, U1.5, J1.2, J3.7, J5.7, R1.1, R5.2, R6.2, C2.1, C4.1, C5.1 |
-| GND | IC1.8, IC1.19, IC1.27, U1.2, J1.3, J2.3, J3.8, J4.8, J5.8, J6.8, J7.4, C1.2, C2.2, C3.2, C4.2, C5.2, D1.1 |
+| +5V | U1.1, U1.3, J4.7, J6.7, J7.3, C1.1, C6.1 |
+| +3V3 | IC1.13, IC1.28, U1.5, J1.2, J3.7, J5.7, R1.1, R5.2, R6.2, C2.1, C4.1, C5.1, C7.1, C8.1 |
+| GND | IC1.8, IC1.19, IC1.27, U1.2, J1.3, J2.3, J3.8, J4.8, J5.8, J6.8, J7.4, C1.2, C2.2, C3.2, C4.2, C5.2, C6.2, C7.2, C8.2, D1.1 |
 | MCLR | IC1.1, J1.1, R1.2 |
 | ICSP_PGD | IC1.4, J1.4 |
 | ICSP_PGC | IC1.5, J1.5 |
@@ -84,7 +84,7 @@ ZB_TX i ZB_RX su UART pinovi PIC-a (RB7 i RB6, remapabilni preko PPS), pa se smj
 
 ## Kontrolna lista prije narudžbe
 
-1. ERC i DRC bez grešaka na obje ploče (urađeno).
+1. ERC i DRC bez grešaka na obje ploče (urađeno, ponovljeno za v1.1).
 2. Pinovi PIC24FJ64GA702 odgovaraju tabeli 3 datasheeta (28-pin SOIC); VCAP kondenzator je uz pin 20 i spojen na masu.
 3. JTAG isključen u konfiguraciji (pinovi 17 i 18 su I2C1).
 4. SN65HVD72DR i 10 µF (CL21A106KAYNNNE) trenutno nisu na stanju kod Mousera; zamjene su u BOM fajlovima.

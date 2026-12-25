@@ -1,7 +1,7 @@
 # Mini PCB čvorovi: Zigbee i RS-485
 
 Profesor traži dvije male ploče, jednu koja glumi **bežični** senzor (Zigbee), drugu **žični** (RS-485).
-Obje imaju isti princip: MCU + komunikacioni modul + senzori. Ploče su nacrtane u KiCadu (v1.0, ERC i DRC
+Obje imaju isti princip: MCU + komunikacioni modul + senzori. Ploče su nacrtane u KiCadu (v1.1, ERC i DRC
 bez grešaka); profesoru se do **15. 1.** (rezerva 18. 1.) šalju **Gerber fajlovi i BOM**, a naručuje ih on
 uz narudžbu za RE (može zamijeniti dio koji nije dostupan). Ploče još nisu proizvedene ni testirane.
 
@@ -9,7 +9,7 @@ uz narudžbu za RE (može zamijeniti dio koji nije dostupan). Ploče još nisu p
 |---|---|---|
 | KiCad projekat | [`cvor-zigbee`](../comfort/hardware/cvor-zigbee/) | [`cvor-rs485`](../comfort/hardware/cvor-rs485/) |
 | Dokumentacija (PDF, pinovi i komponente) | `cvor-zigbee-dokumentacija.pdf` | `cvor-rs485-dokumentacija.pdf` |
-| Gerber paket | `cvor-zigbee-gerber-v1.0.zip` | `cvor-rs485-gerber-v1.0.zip` |
+| Gerber paket | `cvor-zigbee-gerber-v1.1.zip` | `cvor-rs485-gerber-v1.1.zip` |
 | BOM (Mouser) | `cvor-zigbee/bom/` | `cvor-rs485/bom/` |
 | Popis veza (netlista) | [`cvorovi-netlist.md`](cvorovi-netlist.md) | [`cvorovi-netlist.md`](cvorovi-netlist.md) |
 | Dimenzije | 40 × 68 mm | 40 × 60 mm |
@@ -128,6 +128,23 @@ Druga strana veze je STM32 ploča komfora; kad se podsistemi spoje, to je jedna 
   se oslobađa kad Zigbee ruter (zb1) pređe na čvor 1. DE ide na CS, a RE na PWM pin socketa; te pinove
   provjeriti u šemi ploče i upisati u `pinout.md` i `.ioc`. Na kraju sabirnice treba terminator 120 Ω.
 
+## Napajanje i LDO (provjera za v1.1)
+
+Asistent je tražio provjeru da li LDO izdržava teret i dodatno blokiranje napajanja. Procjena za AP2112K-3.3
+(600 mA, pad napona oko 0,25 V pri 600 mA, θJA 184 °C/W za SOT-25, termalni isklop 160 °C), prema datasheetima i
+priručniku E18 modula, nije mjereno:
+
+| Čvor | Najgori slučaj | Disipacija na LDO-u (5 V ulaz) | Prosjek |
+|---|---|---|---|
+| Zigbee | E18 slanje 168 mA + PIC oko 5 mA + LED oko 4 mA + senzor ≈ 180 mA | oko 0,31 W, porast oko 56 °C (Tj oko 81 °C pri 25 °C okoline) | oko 46 mA (prijem 36 mA), porast oko 14 °C |
+| RS-485 | PIC oko 5 mA + transiver pri slanju oko 35 do 40 mA | ispod 0,1 W | znatno manje |
+
+Zaključak: LDO je dovoljan na obje ploče. Pretpostavka je da E18 adapter 3,3 V uzima sa pina 3V3 mikroBUS-a
+(potvrđeno: adapter koristi i 3V3 i 5V sa utičnice). Zbog RF šuma i strujnih šiljaka u v1.1 je dodano po 100 nF
+paralelno uz C1 (ulaz) i C2 (izlaz) LDO-a na obje ploče, a na Zigbee ploči i **C8 100 µF** (THT) na +3V3.
+THT GND pinovi (letvice, stezaljka) ne trebaju vije jer već dodiruju GND ravan na donjem sloju; vije su potrebne
+samo SMD GND padovima.
+
 ## Lista dijelova (po jednom čvoru)
 
 Konačan popis sa Mouser brojevima je u BOM fajlovima i u PDF dokumentaciji svake ploče.
@@ -137,7 +154,8 @@ Konačan popis sa Mouser brojevima je u BOM fajlovima i u PDF dokumentaciji svak
 | PIC24FJ64GA702-I/SO | 1 | 1 | SOIC-28, ručno lemljenje |
 | AP2112K-3.3 (LDO 3,3 V, 600 mA) | 1 | 1 | E18 modul vuče do oko 168 mA pri slanju |
 | Keramički kondenzator 10 µF, 0805 | 3 | 3 | VCAP, ulaz i izlaz LDO |
-| Keramički kondenzator 100 nF, 0805 | 2 | 3 | uz VDD (čvor 2 i uz transiver) |
+| Keramički kondenzator 100 nF, 0805 | 4 | 5 | uz VDD (C4, C5), transiver (čvor 2, C6) i 100 nF na ulazu i izlazu LDO-a (C6/C7 čvor 1, C7/C8 čvor 2) |
+| Elektrolitski kondenzator 100 µF, THT Ø6,3 mm, razmak 2,5 mm (C8) | 1 | 0 | bulk na +3V3 uz LDO za strujne šiljke E18 modula, + pin na 3V3 |
 | Otpornik 10 kΩ (MCLR) | 1 | 1 | |
 | Otpornik 330 Ω i LED (status) | 1 / 1 | 1 / 1 | pin 21 |
 | Otpornici 4,7 kΩ (I2C pull-up) | 2 | 2 | opciono (DNP), samo ako click nema svoje |
