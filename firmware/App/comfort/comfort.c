@@ -18,6 +18,7 @@
 #include "mqtt_app.h"
 #include "pwm_util.h"
 #include "sensor_math.h"
+#include "tft.h"
 #include "zigbee.h"
 
 extern ADC_HandleTypeDef hadc1;
@@ -163,6 +164,7 @@ static void comfort_init(void) {
   dali_init();
   fan_init();
   zigbee_init();
+  tft_init();
 }
 
 static uint32_t chip_vref_mv;
@@ -213,6 +215,28 @@ static int publish_next(uint8_t step) {
   }
 }
 
+#if TFT_ENABLE
+/* Dashboard na TFT-u: vrijednosti koje vec imamo, osvjezavanje dvaput u sekundi. */
+static void tft_refresh(uint32_t now) {
+  static uint32_t t_ui;
+  if (now - t_ui < 500u) {
+    return;
+  }
+  t_ui = now;
+  ui_view_t v = {0};
+  int32_t lux_milli;
+  v.temp_ok = (uint8_t)climate_get(&v.temp_mC, &v.rh_milli);
+  v.hum_ok = v.temp_ok;
+  v.lux_ok = (uint8_t)ambient_get(&lux_milli);
+  v.lux_milli = v.lux_ok ? lux_milli : 0;
+  v.fan_pct = fan_on ? fan_pct : 0;
+  v.dali_pct = dali_on ? dali_pct : 0;
+  v.mqtt_ok = (uint8_t)mqtt_app_ready();
+  v.uptime_s = now / 1000u;
+  tft_dashboard(&v);
+}
+#endif
+
 static void comfort_process(uint32_t now) {
   static uint32_t t_pub;
   static uint8_t pub_step = PUB_DONE;
@@ -221,6 +245,9 @@ static void comfort_process(uint32_t now) {
   climate_process(now);
   ambient_process(now);
   zigbee_process(now);
+#if TFT_ENABLE
+  tft_refresh(now);
+#endif
   if (dali_dirty && dali_set_level(dali_on ? dali_percent_to_level(dali_pct) : 0)) {
     dali_dirty = 0;
     dali_pub = 1;

@@ -42,6 +42,7 @@ C_SOURCES =  \
 ../common/lib/pwm_util.c \
 ../common/lib/zb_frame.c \
 ../common/lib/amr_current.c \
+../common/lib/tft_ui.c \
 App/app.c \
 App/core/mqtt_app.c \
 App/core/phy_recover.c \
@@ -51,6 +52,7 @@ App/comfort/ambient.c \
 App/comfort/dali.c \
 App/comfort/zigbee.c \
 App/comfort/fan.c \
+App/comfort/tft.c \
 App/energy/energy.c \
 Core/Src/main.c \
 Core/Src/stm32f4xx_it.c \
