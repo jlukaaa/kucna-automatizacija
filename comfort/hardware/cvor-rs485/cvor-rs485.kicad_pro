@@ -568,7 +568,7 @@
     "last_paths": {
       "idf": "",
       "netlist": "",
-      "plot": "",
+      "plot": "gerber/",
       "specctra_dsn": "",
       "step": "",
       "vrml": ""
@@ -705,7 +705,7 @@
         "uuid": "2b7ecc3c-280d-4937-a7b7-9e11c04f8c52"
       }
     ],
-    "used_designators": "#FLG1-8,#PWR1-16,C1-6,D1,IC1,J1-5,JP1,R1-6,U1-2",
+    "used_designators": "#FLG1-8,#PWR1-16,C1-8,D1,IC1,J1-5,JP1,R1-6,U1-2",
     "variants": []
   },
   "sheets": [
