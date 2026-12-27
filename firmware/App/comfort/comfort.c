@@ -14,6 +14,7 @@
 #include "dali.h"
 #include "dali_frame.h"
 #include "fan.h"
+#include "heater.h"
 #include "main.h"
 #include "mqtt_app.h"
 #include "pwm_util.h"
@@ -73,6 +74,10 @@ static const mqtt_discovery_t discovery[] = {
     {"homeassistant/sensor/komfor_lux_room/config", CFG_ROOM_LUX},
     {"homeassistant/light/komfor_dali/config", CFG_DALI},
     {"homeassistant/fan/komfor_fan/config", CFG_FAN},
+    {"homeassistant/switch/komfor_heater/config", CFG_HEATER},
+    {"homeassistant/number/komfor_heater_tgt/config", CFG_HEATER_TGT},
+    {"homeassistant/binary_sensor/komfor_heater_relay/config", CFG_HEATER_RELAY},
+    {"homeassistant/switch/komfor_cooling/config", CFG_COOLING},
     {"homeassistant/sensor/komfor_zb1_rx/config", CFG_ZB1_RX},
     {"homeassistant/sensor/komfor_zb2_rx/config", CFG_ZB2_RX},
     {"homeassistant/sensor/komfor_zb1_data/config", CFG_ZB1_DATA},
@@ -87,6 +92,9 @@ static const char *const subscriptions[] = {
     "komfor/dali/bri/set",
     "komfor/fan/set",
     "komfor/fan/pct/set",
+    "komfor/heater/set",
+    "komfor/heater/tgt/set",
+    "komfor/cooling/set",
     ZIGBEE_SUBSCRIPTIONS,
 };
 
@@ -163,6 +171,7 @@ static void comfort_init(void) {
   climate_init();
   dali_init();
   fan_init();
+  heater_init();
   zigbee_init();
   tft_init();
 }
@@ -245,6 +254,12 @@ static void comfort_process(uint32_t now) {
   climate_process(now);
   ambient_process(now);
   zigbee_process(now);
+  heater_process(now);
+  int cool_on;
+  if (heater_cool_changed(&cool_on)) { /* hladjenje ventilatorom (brzina je zadnja zadana brzina ventilatora) */
+    fan_on = (uint8_t)cool_on;
+    fan_dirty = 1;
+  }
 #if TFT_ENABLE
   tft_refresh(now);
 #endif
@@ -271,6 +286,28 @@ static void comfort_process(uint32_t now) {
     return;
   }
 
+  uint8_t hp = heater_pub_pending();
+  if (hp) {
+    char b[16];
+    if (hp & HEATER_PUB_ENABLED) {
+      if (mqtt_app_publish("komfor/heater", heater_enabled() ? "ON" : "OFF", 1)) {
+        heater_pub_done(HEATER_PUB_ENABLED);
+      }
+    } else if (hp & HEATER_PUB_TARGET) {
+      sm_format_milli(b, sizeof(b), heater_target_mC());
+      if (mqtt_app_publish("komfor/heater/tgt", b, 1)) {
+        heater_pub_done(HEATER_PUB_TARGET);
+      }
+    } else if (hp & HEATER_PUB_RELAY) {
+      if (mqtt_app_publish("komfor/heater/relay", heater_relay() ? "ON" : "OFF", 1)) {
+        heater_pub_done(HEATER_PUB_RELAY);
+      }
+    } else if (mqtt_app_publish("komfor/cooling", heater_cooling_enabled() ? "ON" : "OFF", 1)) {
+      heater_pub_done(HEATER_PUB_COOLING);
+    }
+    return; /* jedna objava po prolazu */
+  }
+
   if (fan_pub) {
     char b[8];
     if (fan_pub & 1) {
@@ -286,7 +323,7 @@ static void comfort_process(uint32_t now) {
     return; /* jedna objava po prolazu */
   }
 
-  if (pub_step == PUB_DONE && now - t_pub >= 5000) {
+  if (pub_step == PUB_DONE && now - t_pub >= 1000) {
     t_pub = now;
     pub_step = PUB_UPTIME;
     chip_vref_mv = 0;
@@ -303,6 +340,7 @@ static void comfort_on_ready(void) {
   mqtt_app_publish("komfor/i2c_scan", scan[0] ? scan : "none", 1); /* dijagnostika: adrese nadjene na I2C1 */
   btn_pending = (1u << BTN_COUNT) - 1; /* objavi pocetno stanje oba tastera */
   fan_pub = 3;                         /* i stanje ventilatora */
+  heater_pub_all();                    /* i stanje grijaca */
 }
 
 static int comfort_on_message(const char *topic, const uint8_t *data, uint16_t len) {
@@ -347,6 +385,18 @@ static int comfort_on_message(const char *topic, const uint8_t *data, uint16_t l
       }
       fan_dirty = 1;
     }
+    return 1;
+  }
+  if (strcmp(topic, "komfor/heater/set") == 0 && len >= 2) {
+    heater_set_enabled(data[0] == 'O' && data[1] == 'N');
+    return 1;
+  }
+  if (strcmp(topic, "komfor/cooling/set") == 0 && len >= 2) {
+    heater_set_cooling(data[0] == 'O' && data[1] == 'N');
+    return 1;
+  }
+  if (strcmp(topic, "komfor/heater/tgt/set") == 0) {
+    (void)heater_set_target_text(data, len); /* neispravan tekst se ignorise */
     return 1;
   }
   return zigbee_on_message(topic, data, len);

@@ -13,7 +13,7 @@ extern I2C_HandleTypeDef hi2c1;
 extern I2C_HandleTypeDef hi2c2;
 
 #define HS3001_ADDR (0x44u << 1) /* HAL trazi 7-bitnu adresu pomjerenu ulijevo */
-#define MEASURE_PERIOD_MS 2000   /* koliko cesto se mjeri */
+#define MEASURE_PERIOD_MS 500    /* koliko cesto se mjeri (regulacija grijaca i ventilatora koristi svjezu vrijednost) */
 #define CONVERSION_WAIT_MS 50    /* 14-bitna konverzija temperature i vlaznosti traje kratko; ovo je rezerva */
 #define VALUE_MAX_AGE_MS 15000   /* starije vrijednosti se ne objavljuju (senzor odspojen) */
 #define I2C_ERRORS_BEFORE_RESET 3
