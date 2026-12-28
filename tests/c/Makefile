@@ -1,7 +1,7 @@
 CC ?= gcc
 CFLAGS := -std=c11 -Wall -Wextra -Werror -O0 -g -fsanitize=address,undefined -I../../common/lib -I.
 BUILD := build
-TESTS := test_sensor_math test_dali_frame test_hex_util test_pwm_util test_zb_frame test_amr_current test_tft_ui test_thermostat test_scene test_touch_cal test_touch_flow
+TESTS := test_sensor_math test_dali_frame test_hex_util test_pwm_util test_zb_frame test_amr_current test_tft_ui test_thermostat test_scene test_touch_cal test_touch_flow test_rs485_frame
 
 .PHONY: test clean
 
@@ -40,6 +40,9 @@ $(BUILD)/test_touch_cal: test_touch_cal.c ../../common/lib/touch_cal.c ../../com
 
 $(BUILD)/test_touch_flow: test_touch_flow.c ../../common/lib/touch_flow.c ../../common/lib/touch_flow.h ../../common/lib/touch_cal.c ../../common/lib/tft_ui.c ../../common/lib/scene.c minitest.h | $(BUILD)
 	$(CC) $(CFLAGS) test_touch_flow.c ../../common/lib/touch_flow.c ../../common/lib/touch_cal.c ../../common/lib/tft_ui.c ../../common/lib/scene.c -o $@
+
+$(BUILD)/test_rs485_frame: test_rs485_frame.c ../../common/lib/rs485_frame.c ../../common/lib/rs485_frame.h minitest.h | $(BUILD)
+	$(CC) $(CFLAGS) test_rs485_frame.c ../../common/lib/rs485_frame.c -o $@
 
 $(BUILD):
 	mkdir -p $@

@@ -195,4 +195,4 @@ E18 modul nema footprint jer je na adapteru.
 2. Izvor 5 V za čvorove: obje ploče primaju 5 V na vijčanoj stezaljci; još se bira da li adapter ili, kod čvora 2, parice Cat6 kabla.
 3. Alat za firmver (MPLAB X sa XC16 ili mikroC) i ko ga piše.
 4. Motion click za čvor 2: nabaviti još jedan ili posuditi od energije.
-5. Protokol RS-485 okvira (adresa, tip, podaci, CRC); radi se paralelno sa pločom.
+5. ~~Protokol RS-485 okvira~~: dogovoren u [`rs485-protokol.md`](rs485-protokol.md) (adresa, naredba, podaci, CRC-16); ostaje master modul na STM32 i PIC firmver.
