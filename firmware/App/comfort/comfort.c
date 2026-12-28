@@ -23,6 +23,7 @@
 #include "pwm_util.h"
 #include "sensor_math.h"
 #include "tft.h"
+#include "touch.h"
 #include "zigbee.h"
 
 extern ADC_HandleTypeDef hadc1;
@@ -68,6 +69,24 @@ static uint8_t dali_pub;       /* treba objaviti stanje (ON/OFF) */
 
 /* Izabrana scena: indeks + 1 dok cekamo da se objavi (0 = nista za objaviti). */
 static uint8_t scene_pub;
+static int8_t cur_scene = -1; /* zadnja izabrana scena (HA ili displej), -1 = nijedna */
+
+/* Primjena scene (isti kod za MQTT i dodir): cilj temperature, DALI i traka; ne dira prekidace regulacije. */
+static void apply_scene(int idx) {
+  const scene_t *sc = scene_get(idx);
+  if (sc == NULL) {
+    return;
+  }
+  heater_set_target_mC(sc->target_mC);
+  if (sc->dali_pct > 0) {
+    dali_pct = sc->dali_pct;
+  }
+  dali_on = (sc->dali_pct > 0);
+  dali_dirty = 1;
+  strip_set_percent(sc->strip_pct);
+  cur_scene = (int8_t)idx;
+  scene_pub = (uint8_t)(idx + 1);
+}
 
 static const mqtt_discovery_t discovery[] = {
     {"homeassistant/switch/komfor_led/config", CFG_SW},
@@ -186,6 +205,7 @@ static void comfort_init(void) {
   heater_init();
   zigbee_init();
   tft_init();
+  touch_init();
 }
 
 static uint32_t chip_vref_mv;
@@ -237,9 +257,55 @@ static int publish_next(uint8_t step) {
 }
 
 #if TFT_ENABLE
+#if TOUCH_ENABLE
+/* Dodir na dugme: isto kao komanda iz Home Assistanta (HA dobija novo stanje preko uobicajenih objava). */
+static void ui_event(ui_event_t ev) {
+  switch (ev) {
+    case UI_EV_STRIP:
+      strip_set_on(!strip_on());
+      break;
+    case UI_EV_HEATER:
+      heater_set_enabled(!heater_enabled());
+      break;
+    case UI_EV_COOLING:
+      heater_set_cooling(!heater_cooling_enabled());
+      break;
+    case UI_EV_FAN:
+      fan_on = !fan_on;
+      fan_dirty = 1;
+      break;
+    case UI_EV_TARGET_DEC:
+      heater_set_target_mC(heater_target_mC() - 500); /* granice 15..35 C drzi termostat */
+      break;
+    case UI_EV_TARGET_INC:
+      heater_set_target_mC(heater_target_mC() + 500);
+      break;
+    default:
+      if (ev >= UI_EV_SCENE0 && ev < UI_EV_SCENE0 + SCENE_COUNT) {
+        apply_scene((int)(ev - UI_EV_SCENE0));
+      }
+      break;
+  }
+}
+#endif
+
 /* Dashboard na TFT-u: vrijednosti koje vec imamo, osvjezavanje dvaput u sekundi. */
 static void tft_refresh(uint32_t now) {
   static uint32_t t_ui;
+  touch_process(now);
+  if (touch_busy()) {
+    return; /* kalibracija ili provjera dodira drzi ekran */
+  }
+#if TOUCH_ENABLE
+  uint16_t tx = 0, ty = 0;
+  uint8_t td = (uint8_t)touch_get(&tx, &ty);
+  ui_touch_info(td, tx, ty);
+  ui_event_t ev = ui_touch(now, td, tx, ty);
+  if (ev != UI_EV_NONE) {
+    ui_event(ev);
+    t_ui = now - 500u; /* odmah osvjezi ekran poslije dodira */
+  }
+#endif
   if (now - t_ui < 500u) {
     return;
   }
@@ -254,6 +320,12 @@ static void tft_refresh(uint32_t now) {
   v.dali_pct = dali_on ? dali_pct : 0;
   v.mqtt_ok = (uint8_t)mqtt_app_ready();
   v.uptime_s = now / 1000u;
+  v.scene = cur_scene;
+  v.target_mC = heater_target_mC();
+  v.heater_on = (uint8_t)heater_enabled();
+  v.relay_on = (uint8_t)heater_relay();
+  v.cooling_on = (uint8_t)heater_cooling_enabled();
+  v.strip_pct = strip_percent();
   tft_dashboard(&v);
 }
 #endif
@@ -416,18 +488,7 @@ static int comfort_on_message(const char *topic, const uint8_t *data, uint16_t l
     return 1;
   }
   if (strcmp(topic, "komfor/scene/set") == 0) {
-    int idx = scene_find(data, len);
-    const scene_t *sc = scene_get(idx);
-    if (sc != NULL) { /* nepoznato ime se ignorise */
-      heater_set_target_mC(sc->target_mC);
-      if (sc->dali_pct > 0) {
-        dali_pct = sc->dali_pct;
-      }
-      dali_on = (sc->dali_pct > 0);
-      dali_dirty = 1;
-      strip_set_percent(sc->strip_pct);
-      scene_pub = (uint8_t)(idx + 1);
-    }
+    apply_scene(scene_find(data, len)); /* nepoznato ime se ignorise */
     return 1;
   }
   if (strcmp(topic, "komfor/strip/set") == 0 && len >= 2) {

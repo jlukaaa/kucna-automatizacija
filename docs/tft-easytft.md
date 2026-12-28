@@ -52,6 +52,50 @@ osvijetljenost sa VEML6035, ventilator, DALI svjetlo, status MQTT-a). Osvjezava 
 iscrtava se samo polje koje se promijenilo. Ako senzor nije spojen, plocica pokazuje `--`, a ventilator i
 DALI pokazuju `OFF` kad su ugaseni.
 
+Dole su dva taba. **STANJE** je gornji prikaz sa pločicama, a **KONTROLE** su dugmad (rade samo uz touch):
+
+| Dugme | Šta radi |
+|---|---|
+| DAN, VECER, FILM, NOC, ODSUTAN | izbor scene (`scene.md`): cilj temperature, DALI i traka; izabrana scena je narandžasta |
+| TRAKA | uključuje/isključuje LED traku (zelena = svijetli) |
+| `-` i `+` | cilj temperature za 0,5 °C (granice 15 do 35 °C); vrijednost u sredini |
+| GRIJ | uključuje regulaciju grijanja: zeleno = uključena, crveno = relej stvarno grije |
+| HLAD | uključuje hlađenje ventilatorom (zeleno = uključeno) |
+| VENT | ventilator ručno (zeleno = radi) |
+
+Dodir radi kao komanda iz Home Assistanta, pa se promjena odmah vidi i tamo (i obrnuto: promjena iz HA se vidi na
+dugmadima u roku od pola sekunde). Dodir se računa kad se prst podigne; mora trajati bar 30 ms, a duži od 2 s se
+ignoriše. Raspored dugmadi i događaji su u `common/lib/tft_ui.c` (`ui_hit_test`, `ui_touch`) i testirani na računaru.
+Slika stranice KONTROLE: `UI_PAGE=1 UI_DUMP=kontrole.ppm tests/c/build/test_tft_ui`.
+
 Iscrtavanje je odvojeno od drajvera (`tft_hw_fill`, `tft_hw_window`, `tft_hw_pixel`), pa se testira na
 racunaru: `make -C tests/c test`. Za sliku izgleda: `UI_DUMP=slika.ppm tests/c/build/test_tft_ui`.
 Font je 5x7 (velika slova, cifre i osnovni znakovi, bez dijakritika).
+
+## Touch
+
+Otporni touch (CN3) se spaja sa 4 zice na analogne pinove ploce, a firmver ga cita preko ADC3 (ADC1 ostaje
+za temperaturni senzor cipa i VREF).
+
+| CN3 | Signal | Pin | ADC3 kanal |
+|---|---|---|---|
+| 1 (kvadratni pad) | XR (X+) | PF5 | 15 |
+| 2 | YU (Y+) | PF4 | 14 |
+| 3 | XL (X-) | PF6 | 4 |
+| 4 | YD (Y-) | PA0 | 0 |
+
+Ukljucuje se sa `#define TOUCH_ENABLE 1` u `touch.h` (trazi `TFT_ENABLE 1`). Poslije probnog uzorka displej trazi
+**kalibraciju**: dodirni i drzi sredinu pet crvenih krstova (sredina i cetiri ugla, po redu; krst pozeleni kad je tacka uzeta). Zatim dolazi
+**provjera**: crtas prstom po ekranu i bijele tacke treba da prate prst; dodir na veliki zeleni OK pri dnu
+otvara dashboard. Pri dnu se vide i sirove vrijednosti (`X`, `Y`, pritisak `Z`) i piksel (`PX`, y), za dijagnostiku. U zaglavlju dashboarda se tokom dodira vide koordinate u pikselima (npr. `123,045`).
+
+- Ako niko ne dodiruje 60 s, kalibracija se preskace i dashboard radi bez touch-a.
+- Kalibracija se drzi samo u RAM-u i trazi se poslije svakog resetovanja.
+- Dodir se prepoznaje digitalno (Y+ sa pull-up otpornikom, X- na masi), pa radi isto na cijelom panelu. Pritisak `Z` na ekranu provjere je samo za dijagnostiku.
+- Preslikavanje se racuna metodom najmanjih kvadrata iz svih pet tacaka. Ako se tacke ne slazu (greska iznad 15 px), kalibracija se ponavlja; poslije uspjeha provjera prikazuje najvecu gresku u pikselima.
+- **VREF+ ove kartice je oko 2,05 V, a ploca panela se napaja sa 3,3 V**, pa bi ocitanje u gornjih ~60% opsega
+  zasitilo na 4095. Zato se svaka osa mjeri dvaput, sa obrnutim polaritetom ploce, a `touch_axis_merge` spaja ta dva
+  ocitanja i sam uci raspon (zbir ispravnih ocitanja). Zbog toga je prva tacka kalibracije sredina ekrana.
+- Matematika (afino preslikavanje iz tacaka, medijana, pritisak) je u `common/lib/touch_cal.c`, a cijeli tok
+  (kalibracija, provjera, rad) u `common/lib/touch_flow.c`; oba se testiraju na racunaru sa lazim panelom i lazim
+  displejem (`make -C tests/c test`). Samo ocitavanje pinova i ADC3 je u `App/comfort/touch.c`.

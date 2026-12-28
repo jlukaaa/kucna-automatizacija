@@ -1,7 +1,7 @@
 CC ?= gcc
 CFLAGS := -std=c11 -Wall -Wextra -Werror -O0 -g -fsanitize=address,undefined -I../../common/lib -I.
 BUILD := build
-TESTS := test_sensor_math test_dali_frame test_hex_util test_pwm_util test_zb_frame test_amr_current test_tft_ui test_thermostat test_scene
+TESTS := test_sensor_math test_dali_frame test_hex_util test_pwm_util test_zb_frame test_amr_current test_tft_ui test_thermostat test_scene test_touch_cal test_touch_flow
 
 .PHONY: test clean
 
@@ -26,14 +26,20 @@ $(BUILD)/test_zb_frame: test_zb_frame.c ../../common/lib/zb_frame.c ../../common
 $(BUILD)/test_amr_current: test_amr_current.c ../../common/lib/amr_current.c ../../common/lib/amr_current.h minitest.h | $(BUILD)
 	$(CC) $(CFLAGS) test_amr_current.c ../../common/lib/amr_current.c -o $@
 
-$(BUILD)/test_tft_ui: test_tft_ui.c ../../common/lib/tft_ui.c ../../common/lib/tft_ui.h minitest.h | $(BUILD)
-	$(CC) $(CFLAGS) test_tft_ui.c ../../common/lib/tft_ui.c -o $@
+$(BUILD)/test_tft_ui: test_tft_ui.c ../../common/lib/tft_ui.c ../../common/lib/tft_ui.h ../../common/lib/scene.c ../../common/lib/scene.h minitest.h | $(BUILD)
+	$(CC) $(CFLAGS) test_tft_ui.c ../../common/lib/tft_ui.c ../../common/lib/scene.c -o $@
 
 $(BUILD)/test_thermostat: test_thermostat.c ../../common/lib/thermostat.c ../../common/lib/thermostat.h minitest.h | $(BUILD)
 	$(CC) $(CFLAGS) test_thermostat.c ../../common/lib/thermostat.c -o $@
 
 $(BUILD)/test_scene: test_scene.c ../../common/lib/scene.c ../../common/lib/scene.h minitest.h | $(BUILD)
 	$(CC) $(CFLAGS) test_scene.c ../../common/lib/scene.c -o $@
+
+$(BUILD)/test_touch_cal: test_touch_cal.c ../../common/lib/touch_cal.c ../../common/lib/touch_cal.h minitest.h | $(BUILD)
+	$(CC) $(CFLAGS) test_touch_cal.c ../../common/lib/touch_cal.c -o $@
+
+$(BUILD)/test_touch_flow: test_touch_flow.c ../../common/lib/touch_flow.c ../../common/lib/touch_flow.h ../../common/lib/touch_cal.c ../../common/lib/tft_ui.c ../../common/lib/scene.c minitest.h | $(BUILD)
+	$(CC) $(CFLAGS) test_touch_flow.c ../../common/lib/touch_flow.c ../../common/lib/touch_cal.c ../../common/lib/tft_ui.c ../../common/lib/scene.c -o $@
 
 $(BUILD):
 	mkdir -p $@

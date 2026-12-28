@@ -16,6 +16,8 @@ srcs=(
   '../common/lib/tft_ui.c'
   '../common/lib/thermostat.c'
   '../common/lib/scene.c'
+  '../common/lib/touch_cal.c'
+  '../common/lib/touch_flow.c'
   'App/app.c'
   'App/core/mqtt_app.c'
   'App/core/phy_recover.c'
@@ -28,6 +30,7 @@ srcs=(
   'App/comfort/tft.c'
   'App/comfort/heater.c'
   'App/comfort/strip.c'
+  'App/comfort/touch.c'
   'App/energy/energy.c'
 )
 incs=(
