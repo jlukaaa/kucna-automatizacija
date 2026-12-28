@@ -45,6 +45,7 @@ Status: `u upotrebi` (u `.ioc`), `predlozeno` (jos nije u `.ioc`, treba potvrdit
 | `PD7` | RELAY2 (GPIO izlaz) | energija | u upotrebi | Relay 3 click, relej 2, mikroBUS socket 5 CS (#56) |
 | `PD2` | PIR_OUT (GPIO ulaz) | energija | u upotrebi | Motion click izlaz, mikroBUS socket 3 INT (#57) |
 | `PB4` | PIR_EN (GPIO izlaz) | energija | u upotrebi | Motion click EN, mikroBUS socket 3 CS; slobodan jer se programira preko SWD (#57) |
+| `PD1` | HEATER (GPIO izlaz) | komfor | predlozeno | relej JQC-3FF-S-Z preko BC337 za grijac 12 V (samostalna maketa komfora); `App/comfort/heater.c`; baza na 10 kΩ prema GND; nije na mikroBUS socketu |
 | `PG0` | TFT D0 (GPIO izlaz/ulaz) | komfor | predlozeno | EasyTFT (ILI9341, 8080) spojen zicama na J2 konektor Fusion v8, probni drajver `App/comfort/tft.c`, `docs/tft-easytft.md` |
 | `PG1` | TFT D1 (GPIO izlaz/ulaz) | komfor | predlozeno | EasyTFT (ILI9341, 8080) spojen zicama na J2 konektor Fusion v8, probni drajver `App/comfort/tft.c`, `docs/tft-easytft.md` |
 | `PG2` | TFT D2 (GPIO izlaz/ulaz) | komfor | predlozeno | EasyTFT (ILI9341, 8080) spojen zicama na J2 konektor Fusion v8, probni drajver `App/comfort/tft.c`, `docs/tft-easytft.md` |

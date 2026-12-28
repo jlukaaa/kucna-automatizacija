@@ -14,6 +14,7 @@ srcs=(
   '../common/lib/zb_frame.c'
   '../common/lib/amr_current.c'
   '../common/lib/tft_ui.c'
+  '../common/lib/thermostat.c'
   'App/app.c'
   'App/core/mqtt_app.c'
   'App/core/phy_recover.c'
@@ -24,6 +25,7 @@ srcs=(
   'App/comfort/zigbee.c'
   'App/comfort/fan.c'
   'App/comfort/tft.c'
+  'App/comfort/heater.c'
   'App/energy/energy.c'
 )
 incs=(
