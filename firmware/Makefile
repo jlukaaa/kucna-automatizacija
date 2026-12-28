@@ -42,6 +42,7 @@ C_SOURCES =  \
 ../common/lib/pwm_util.c \
 ../common/lib/zb_frame.c \
 ../common/lib/amr_current.c \
+../common/lib/rs485_frame.c \
 ../common/lib/tft_ui.c \
 ../common/lib/thermostat.c \
 ../common/lib/scene.c \
