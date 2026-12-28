@@ -15,6 +15,9 @@
 #include "dali_frame.h"
 #include "fan.h"
 #include "heater.h"
+#include "strip.h"
+#include "scene.h"
+#include "scene_cfg.h"
 #include "main.h"
 #include "mqtt_app.h"
 #include "pwm_util.h"
@@ -63,6 +66,9 @@ static uint8_t dali_pct = 100;
 static uint8_t dali_dirty;     /* treba poslati okvir */
 static uint8_t dali_pub;       /* treba objaviti stanje (ON/OFF) */
 
+/* Izabrana scena: indeks + 1 dok cekamo da se objavi (0 = nista za objaviti). */
+static uint8_t scene_pub;
+
 static const mqtt_discovery_t discovery[] = {
     {"homeassistant/switch/komfor_led/config", CFG_SW},
     {"homeassistant/sensor/komfor_uptime/config", CFG_UP},
@@ -74,6 +80,8 @@ static const mqtt_discovery_t discovery[] = {
     {"homeassistant/sensor/komfor_lux_room/config", CFG_ROOM_LUX},
     {"homeassistant/light/komfor_dali/config", CFG_DALI},
     {"homeassistant/fan/komfor_fan/config", CFG_FAN},
+    {"homeassistant/light/komfor_strip/config", CFG_STRIP},
+    {"homeassistant/select/komfor_scene/config", CFG_SCENE},
     {"homeassistant/switch/komfor_heater/config", CFG_HEATER},
     {"homeassistant/number/komfor_heater_tgt/config", CFG_HEATER_TGT},
     {"homeassistant/binary_sensor/komfor_heater_relay/config", CFG_HEATER_RELAY},
@@ -92,6 +100,9 @@ static const char *const subscriptions[] = {
     "komfor/dali/bri/set",
     "komfor/fan/set",
     "komfor/fan/pct/set",
+    "komfor/strip/set",
+    "komfor/strip/bri/set",
+    "komfor/scene/set",
     "komfor/heater/set",
     "komfor/heater/tgt/set",
     "komfor/cooling/set",
@@ -171,6 +182,7 @@ static void comfort_init(void) {
   climate_init();
   dali_init();
   fan_init();
+  strip_init(); /* poslije fan_init(): dijele TIM4 */
   heater_init();
   zigbee_init();
   tft_init();
@@ -308,6 +320,21 @@ static void comfort_process(uint32_t now) {
     return; /* jedna objava po prolazu */
   }
 
+  if (scene_pub) {
+    const scene_t *sc = scene_get(scene_pub - 1);
+    if (sc == NULL || mqtt_app_publish("komfor/scene", sc->name, 0)) {
+      scene_pub = 0;
+    }
+    return; /* jedna objava po prolazu */
+  }
+
+  if (strip_pub_pending()) {
+    if (mqtt_app_publish("komfor/strip", strip_on() ? "ON" : "OFF", 1)) {
+      strip_pub_done();
+    }
+    return; /* jedna objava po prolazu */
+  }
+
   if (fan_pub) {
     char b[8];
     if (fan_pub & 1) {
@@ -341,6 +368,7 @@ static void comfort_on_ready(void) {
   btn_pending = (1u << BTN_COUNT) - 1; /* objavi pocetno stanje oba tastera */
   fan_pub = 3;                         /* i stanje ventilatora */
   heater_pub_all();                    /* i stanje grijaca */
+  strip_pub_all();                     /* i stanje trake */
 }
 
 static int comfort_on_message(const char *topic, const uint8_t *data, uint16_t len) {
@@ -385,6 +413,29 @@ static int comfort_on_message(const char *topic, const uint8_t *data, uint16_t l
       }
       fan_dirty = 1;
     }
+    return 1;
+  }
+  if (strcmp(topic, "komfor/scene/set") == 0) {
+    int idx = scene_find(data, len);
+    const scene_t *sc = scene_get(idx);
+    if (sc != NULL) { /* nepoznato ime se ignorise */
+      heater_set_target_mC(sc->target_mC);
+      if (sc->dali_pct > 0) {
+        dali_pct = sc->dali_pct;
+      }
+      dali_on = (sc->dali_pct > 0);
+      dali_dirty = 1;
+      strip_set_percent(sc->strip_pct);
+      scene_pub = (uint8_t)(idx + 1);
+    }
+    return 1;
+  }
+  if (strcmp(topic, "komfor/strip/set") == 0 && len >= 2) {
+    strip_set_on(data[0] == 'O' && data[1] == 'N');
+    return 1;
+  }
+  if (strcmp(topic, "komfor/strip/bri/set") == 0) {
+    strip_set_brightness_text(data, len);
     return 1;
   }
   if (strcmp(topic, "komfor/heater/set") == 0 && len >= 2) {
