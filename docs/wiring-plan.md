@@ -8,7 +8,7 @@ ide ka maketi**, da se pri spajanju ne sudare ni podaci ni pinovi. Pinovi se i d
 ## Pravilo: jedan vlasnik, ostali čitaju preko MQTT-a
 
 Svaka fizička veličina ima **jednog vlasnika** koji je mjeri i objavljuje u svom namespace-u.
-Zajedničke uređaje (sobni senzori, rasvjeta, ventilator, PIR) drži **komfor**, jer ih koristi
+Zajedničke uređaje (sobni senzori, rasvjeta, ventilator) drži **komfor**, jer ih koristi
 najviše; energija i sigurnost koriste mjerenja. Drugi podsistemi veličinu samo **čitaju** (pretplata ili HA automatizacija, #22) i ne spajaju isti senzor
 još jednom. Zbog toga radi isto kad su ploče odvojene i kad se spoje u jedan firmver: potrošač se
 pretplati na topic vlasnika.
@@ -18,17 +18,17 @@ pretplati na topic vlasnika.
 | Temperatura sobe | komfor | `komfor/room_temp` | energija (grijanje) |
 | Vlažnost sobe | komfor | `komfor/room_humidity` | |
 | Osvijetljenost | komfor | `komfor/room_lux` | |
-| Kvalitet zraka (CCS811, #41) | komfor | još nije definisan | sigurnost (dim, alarm) |
 | Rasvjeta (DALI) | komfor | `komfor/dali/set`, `komfor/dali/state` | samo komfor; upravlja po alarmu i prisustvu, preko HA |
 | Ventilator | komfor | `komfor/fan/set`, `komfor/fan/pct/set` | energija (po temperaturi) i sigurnost (po dimu), preko HA automatizacije |
-| Prisustvo (PIR) | komfor, od spajanja u jednu ploču | do tada Motion click (#57) objavljuje `energija/soba/prisustvo/state`; poslije spajanja topic komfora, određuje se u #37 | energija, sigurnost, komfor (svjetlo po prisustvu) |
+| Prisustvo (PIR) | otvoreno (komfor ga ne koristi, vidi ispod) | do tada Motion click (#57) objavljuje `energija/soba/prisustvo/state`; poslije spajanja topic komfora, određuje se u #37 | energija, sigurnost |
 | Grijač, struja | energija | `energija/...` | |
 | Dim | sigurnost | topic određuje sigurnost | komfor (ventilator), preko HA |
 | Alarm | sigurnost | `sigurnost/...` | komfor (rasvjeta) |
 
-Dok su ploče odvojene, Motion click ima samo energija (#57) i komfor ga ne spaja. Kad se ploče spoje,
-PIR postaje komforov, jer ga koriste sva tri podsistema; Motion click je tada jedan, a komfor ga
-objavljuje. Ventilator drugi podsistemi ne upravljaju direktno iz firmvera, nego preko HA
+Dok su ploče odvojene, Motion click ima samo energija (#57) i komfor ga ne spaja. Komfor odustaje od
+PIR-a (smatra da je neko kod kuće kad je sistem razoružan, [`rezimi-rada.md`](rezimi-rada.md)), pa
+vlasnika PIR-a poslije spajanja treba dogovoriti između energije i sigurnosti (#37). Komfor ne radi ni
+senzor kvaliteta zraka (CCS811, #41 zatvoren): dim ostaje kod sigurnosti. Ventilator drugi podsistemi ne upravljaju direktno iz firmvera, nego preko HA
 automatizacija (#22) koje šalju na topice komfora.
 
 Otvoreno: da li se mjeri jedna temperatura za sobu (komfor), pa je energija koristi umjesto
