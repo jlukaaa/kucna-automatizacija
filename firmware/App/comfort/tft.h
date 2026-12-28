@@ -28,4 +28,7 @@ void tft_init(void);
 /* Poziva se iz glavne petlje: nakon TFT_SPLASH_MS crta dashboard (common/lib/tft_ui.c) i osvjezava ga. */
 void tft_dashboard(const ui_view_t *v);
 
+/* 1 kad je displej prepoznat (ID 0x9341) i probni uzorak je gotov. */
+int tft_ready(void);
+
 #endif /* TFT_H */

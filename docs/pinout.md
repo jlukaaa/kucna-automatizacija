@@ -60,6 +60,10 @@ Status: `u upotrebi` (u `.ioc`), `predlozeno` (jos nije u `.ioc`, treba potvrdit
 | `PF13` | TFT D/C (RS) (GPIO izlaz) | komfor | predlozeno | vidi `PG0` |
 | `PF14` | TFT RD (GPIO izlaz) | komfor | predlozeno | vidi `PG0` |
 | `PF15` | TFT WR (GPIO izlaz) | komfor | predlozeno | vidi `PG0` |
+| `PF4` | TOUCH YU (Y+), ADC3_IN14 | komfor | predlozeno | otporni touch EasyTFT-a, CN3; `App/comfort/touch.c`, `docs/tft-easytft.md` |
+| `PF5` | TOUCH XR (X+), ADC3_IN15 | komfor | predlozeno | vidi `PF4` |
+| `PF6` | TOUCH XL (X-), ADC3_IN4 | komfor | predlozeno | vidi `PF4` |
+| `PA0` | TOUCH YD (Y-), ADC3_IN0 | komfor | predlozeno | vidi `PF4` |
 
 Sigurnost i energija: dopisati redove ovdje (isti format: pin, funkcija, podsistem, status,
 napomena), prije nego pin dodaju u CubeMX.
@@ -69,6 +73,7 @@ napomena), prije nego pin dodaju u CubeMX.
 | Periferija | Ko koristi | Napomena |
 |---|---|---|
 | ADC1 (kanali TEMPSENSOR i VREFINT) | komfor | polling, `adc_read_channel()` u `App/comfort/comfort.c`; novi kanali drugih podsistema idu preko istog ADC1 (ne preko drugog bez dogovora) |
+| ADC3 (kanali 0, 4, 14, 15) | komfor | touch EasyTFT-a, registri direktno u `App/comfort/touch.c`; ADC1 ostaje za temperaturni senzor i VREF, pa se ne dijele |
 | ETH + LwIP | zajednicko | MQTT sloj u `App/core/mqtt_app.c` |
 | TIM4 (CH1 na PD12, CH2 na PD13) | komfor | PWM ventilatora (`App/comfort/fan.c`) i LED trake (`App/comfort/strip.c`), isti tajmer i frekvencija, registri direktno |
 | TIM6 | komfor | DALI, 2400 Hz, `App/comfort/dali.c` |

@@ -175,6 +175,8 @@ void tft_init(void) {
   test_pattern();
 }
 
+int tft_ready(void) { return tft_id == 0x9341u && HAL_GetTick() - t_start >= TFT_SPLASH_MS; }
+
 void tft_dashboard(const ui_view_t *v) {
   if (tft_id != 0x9341u || HAL_GetTick() - t_start < TFT_SPLASH_MS) {
     return; /* displej nije prepoznat ili jos traje probni uzorak */
@@ -187,6 +189,8 @@ void tft_dashboard(const ui_view_t *v) {
 void tft_init(void) {}
 
 void tft_dashboard(const ui_view_t *v) { (void)v; }
+
+int tft_ready(void) { return 0; }
 
 void tft_hw_fill(uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t rgb565) {
   (void)x; (void)y; (void)w; (void)h; (void)rgb565;
