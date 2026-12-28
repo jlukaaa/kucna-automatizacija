@@ -71,6 +71,11 @@ int heater_set_target_text(const uint8_t *text, uint16_t len) {
   return 1;
 }
 
+void heater_set_target_mC(int32_t mC) {
+  thermostat_set_target(&th, mC);
+  pub_mask |= HEATER_PUB_TARGET;
+}
+
 int heater_enabled(void) { return th.enabled; }
 int heater_relay(void) { return th.relay; }
 int32_t heater_target_mC(void) { return th.target_mC; }

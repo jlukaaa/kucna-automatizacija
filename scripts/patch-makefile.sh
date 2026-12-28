@@ -15,6 +15,7 @@ srcs=(
   '../common/lib/amr_current.c'
   '../common/lib/tft_ui.c'
   '../common/lib/thermostat.c'
+  '../common/lib/scene.c'
   'App/app.c'
   'App/core/mqtt_app.c'
   'App/core/phy_recover.c'
@@ -26,6 +27,7 @@ srcs=(
   'App/comfort/fan.c'
   'App/comfort/tft.c'
   'App/comfort/heater.c'
+  'App/comfort/strip.c'
   'App/energy/energy.c'
 )
 incs=(

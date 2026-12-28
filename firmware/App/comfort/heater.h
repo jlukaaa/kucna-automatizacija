@@ -50,6 +50,8 @@ void heater_set_enabled(int on);
 
 /* Cilj iz MQTT poruke ("22.5"); vraca 1 ako je ispravan. */
 int heater_set_target_text(const uint8_t *text, uint16_t len);
+/* Cilj u tisucinkama stepena (granice kao kod termostata 15..35 C); koristi ga izbor scene. */
+void heater_set_target_mC(int32_t mC);
 
 int heater_enabled(void);
 int heater_relay(void);

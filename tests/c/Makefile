@@ -1,7 +1,7 @@
 CC ?= gcc
 CFLAGS := -std=c11 -Wall -Wextra -Werror -O0 -g -fsanitize=address,undefined -I../../common/lib -I.
 BUILD := build
-TESTS := test_sensor_math test_dali_frame test_hex_util test_pwm_util test_zb_frame test_amr_current test_tft_ui test_thermostat
+TESTS := test_sensor_math test_dali_frame test_hex_util test_pwm_util test_zb_frame test_amr_current test_tft_ui test_thermostat test_scene
 
 .PHONY: test clean
 
@@ -31,6 +31,9 @@ $(BUILD)/test_tft_ui: test_tft_ui.c ../../common/lib/tft_ui.c ../../common/lib/t
 
 $(BUILD)/test_thermostat: test_thermostat.c ../../common/lib/thermostat.c ../../common/lib/thermostat.h minitest.h | $(BUILD)
 	$(CC) $(CFLAGS) test_thermostat.c ../../common/lib/thermostat.c -o $@
+
+$(BUILD)/test_scene: test_scene.c ../../common/lib/scene.c ../../common/lib/scene.h minitest.h | $(BUILD)
+	$(CC) $(CFLAGS) test_scene.c ../../common/lib/scene.c -o $@
 
 $(BUILD):
 	mkdir -p $@
