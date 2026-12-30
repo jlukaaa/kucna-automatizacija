@@ -13,7 +13,7 @@ Raspored CN1 (pin 1 je kvadratni pad kod RD):
 |---|---|---|---|
 | 1 | RD | 29 (LCD-RD#) | PF14 |
 | 2 | WR | 32 (LCD-WR#) | PF15 |
-| 3 | GND | 40 (i 2) | masa |
+| 3 | GND | 40 | masa (pin 2 je na ploci oznacen NC, ne spajati) |
 | 4 | VCC | 39 (VCC-3V3) | 3,3 V |
 | 5, 7, 18 | NC | ne spaja se | - |
 | 6 | RS (D/C) | 34 (LCD-D/C#) | PF13 |
@@ -31,8 +31,19 @@ ploce). Pin GPO (J2 pin 36) ne koristiti, jer je to PE10 koji dijeli pin sa INT-
 Neparni pinovi J2 su desna kolona, parni lijeva, a pin 1 je dolje desno. Taj raspored vazi za sve J2 pinove u
 tabeli iznad.
 
-Za trajno spajanje (umjesto zica) je dovoljan perfboard sa zenskim 2x20 headerom koji ide u J2 i muskim
-1x20 i 1x4 headerom prema displeju; veze su iste kao u tabeli.
+Za trajno spajanje (umjesto zica) sluzi adapter `comfort/hardware/adapter-tft` (KiCad, Gerber v1.0). Ploca
+ima isti raspored rupa kao displej (68 x 65 mm izmedju centara rupa, ukupno 74 x 71 mm) i vijcima M3 se
+pricvrscuje na displej preko odstojnika (oko 11 mm). Displej lezi paralelno iznad adaptera, a na displeju su
+zenski headeri, pa su na adapteru svi muski:
+
+- muski 2x20 (J1, lemi se s donje strane, ide u J2 na Fusion ploci), veze kao u tabeli iznad, pin 2 nije spojen;
+- muski 1x20 (J2, ide u CN1 displeja), pin 20 (BPWM) je spojen na GND;
+- muski 1x4 (J3, ide u CN3 displeja: XR, YU, XL, YD);
+- ugaoni muski 1x6 (J4, ispod ivice ploce): XR, YU, XL, YD, +5V, GND. Touch ide zicama sa J4 na analogni
+  header (XR na PF5, YU na PF4, XL na PF6, YD na PA0), a +5V sa J4 pina 5 na 5 V pin mikroBUS socketa.
+
+Touch ne ide preko J2 jer otporni touch trazi bar dva ADC pina, a na J2 ima samo jedan (PF7).
+Razmak rupa 65 mm i pozicija CN3 su uzeti iz crteza proizvodjaca; provjeriti na pravom displeju prije izrade.
 
 ## Probni drajver
 
