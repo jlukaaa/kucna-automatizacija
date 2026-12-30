@@ -1,7 +1,7 @@
 CC ?= gcc
 CFLAGS := -std=c11 -Wall -Wextra -Werror -O0 -g -fsanitize=address,undefined -I../../common/lib -I.
 BUILD := build
-TESTS := test_sensor_math test_dali_frame test_hex_util test_pwm_util test_zb_frame test_amr_current test_tft_ui test_thermostat test_scene test_touch_cal test_touch_flow test_rs485_frame
+TESTS := test_sensor_math test_dali_frame test_hex_util test_pwm_util test_zb_frame test_amr_current test_tft_ui test_thermostat test_scene test_touch_cal test_touch_flow test_rs485_frame test_dali_rx test_dali_ctrl
 
 .PHONY: test clean
 
@@ -43,6 +43,12 @@ $(BUILD)/test_touch_flow: test_touch_flow.c ../../common/lib/touch_flow.c ../../
 
 $(BUILD)/test_rs485_frame: test_rs485_frame.c ../../common/lib/rs485_frame.c ../../common/lib/rs485_frame.h minitest.h | $(BUILD)
 	$(CC) $(CFLAGS) test_rs485_frame.c ../../common/lib/rs485_frame.c -o $@
+
+$(BUILD)/test_dali_rx: test_dali_rx.c ../../common/lib/dali_rx.c ../../common/lib/dali_rx.h ../../common/lib/dali_frame.c minitest.h | $(BUILD)
+	$(CC) $(CFLAGS) test_dali_rx.c ../../common/lib/dali_rx.c ../../common/lib/dali_frame.c -o $@
+
+$(BUILD)/test_dali_ctrl: test_dali_ctrl.c ../../common/lib/dali_ctrl.c ../../common/lib/dali_ctrl.h ../../common/lib/dali_frame.c minitest.h | $(BUILD)
+	$(CC) $(CFLAGS) test_dali_ctrl.c ../../common/lib/dali_ctrl.c ../../common/lib/dali_frame.c -o $@
 
 $(BUILD):
 	mkdir -p $@
